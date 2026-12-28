@@ -160,7 +160,7 @@ class Scene {
     this.loop = dt => { this.t += dt; const n = Math.max(1, Math.round(dt / A.DT)); if (this.go) this.age += dt; for (let i = 0; i < n; i++) { this.up.go(this.go ? 0 : 1); this.fe.go(0); } this.near += ((this.ang === null ? 0 : 1) - this.near) * Math.min(1, dt * 4); this.pose(n); return this.see; }; this.loop.calme = () => this.age > 5.5 && this.ang === null && this.near < .02 && this.up.quiet(0, .001) && this.fe.quiet(0, .004) && Math.abs(this.op.v) < .5;
     sec.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const r = this.cv.getBoundingClientRect(); this.ang = Math.atan2(e.clientY - r.top - this.G.hz, e.clientX - r.left - this.G.x); }); sec.addEventListener('pointerleave', () => { this.ang = null; });
   }
-  fit() {
+  fit(max, tour = 0) {
     const ph = A.petit(), sec = this.sec, p = this.prof, cote = A.couche(), sur = root.ECRAN ? root.ECRAN.heure : 0, y0 = ph ? cote ? sur + 70 : Math.round(K.svh() < 500 ? sur + 70 : K.tete() + 14) : 112; let place = 0; sec.classList.toggle('couche', cote);
     // on a phone the price and the button are always on the screen: the bottle takes what is left above them, and the text goes under the button when there is too little
     if (ph) { const S = K.svh(), pr = sec.querySelector('.prendre'), dire = sec.querySelector('.dire'); sec.classList.remove('court', 'mini'); if (cote) place = sur + S - (y0 - 12) - 12; else for (const [k, min] of [['court', S * .44], ['mini', S * .38], ['', 0]]) { place = (sec.classList.contains('mini') ? pr : dire).offsetTop - (y0 - 12) - 12; if (place >= min || !k) break; sec.classList.add(k); } }
@@ -168,11 +168,11 @@ class Scene {
     // the word is as wide as the page once the neck stands in it
     this.mot.style.fontSize = '100px'; const wg = this.g.offsetWidth / 100, wd = this.d.offsetWidth / 100, hb = ph ? clamp(place, 110, W * 1.32) : Math.min(H * .868, 900), bt = ph ? y0 - 12 : H * .975 - hb; let fs = 100, o = 0;
     const half = (f, dy) => { const a = (y0 - bt - dy) / hb, b = (y0 + f * .73 - bt - dy) / hb; let m = -1; for (let i = 0; i < 80; i++) { const u = i / 79; if (u >= a && u <= b) m = Math.max(m, p[i] * hb); } return m < 0 ? 0 : m + (ph ? 7 : 16); };
-    for (let i = 0; i < 6; i++) { o = half(fs, 0); fs = Math.min((W1 - ml - mr - 2 * o - 6) / (wg + wd), H * (ph ? .2 : .33)); } this.half = dy => half(fs, dy);
-    this.mot.style.fontSize = fs + 'px'; this.mot.style.top = y0 + 'px'; const lim = W * .528; if (!ph && ml + wg * fs + o > lim) { fs = (lim - ml - o) / wg; this.mot.style.fontSize = fs + 'px'; } const tot = (wg + wd) * fs + 2 * o, x = (cote ? ml + (W1 - ml - tot) / 2 : ph ? (W - tot) / 2 : ml) + wg * fs + o; this.fs = fs;
+    for (let i = 0; i < 6; i++) { o = half(fs, 0); fs = Math.min((W1 - ml - mr - 2 * o - 6) / (wg + wd), H * (ph ? .2 : .33), max || 1e9); } this.half = dy => half(fs, dy);
+    this.mot.style.fontSize = fs + 'px'; this.mot.style.top = y0 + 'px'; const lim = W * .528; if (!ph && ml + wg * fs + o > lim) { fs = (lim - ml - o) / wg; this.mot.style.fontSize = fs + 'px'; } const tot = (wg + wd) * fs + 2 * o, x = (cote ? ml + (W1 - ml - tot) / 2 : ph || max ? (W - tot) / 2 : ml) + wg * fs + o; this.fs = fs;
     this.g.style.right = W - x + 'px'; this.d.style.left = x + 'px'; const bw = hb * (+this.bt.getAttribute('width') / +this.bt.getAttribute('height')); Object.assign(this.bt.style, { height: hb + 'px', width: bw + 'px', left: x - bw / 2 + 'px', top: bt + 'px' }); this.hb = hb;
     const R = ph ? Math.min(W1 * .30, hb * .245) : Math.min(H * .235, W * .125), hz = ph ? bt + hb * .50 : H * ({ solstice: .535, zodiac: .535 }[this.b.id] || .50); this.G = { W, H, x, hz, R, y0, ang: null, near: 0, fete: 0, bas: ph ? bt + hb + 6 : H, ph, sol: 78 }; this.sec.style.setProperty('--x', x + 'px'); this.sec.style.setProperty('--r', (ph ? 0 : R * 1.5) + 'px'); this.sec.style.setProperty('--bas', bt + hb + 'px'); this.sec.style.setProperty('--haut', y0 + fs * .73 + 'px');
-    if (!ph) { const v = this.sec.querySelector('.prendre'); this.G.sx = v.offsetLeft - 190; }
+    if (!ph) { const v = this.sec.querySelector('.prendre'), haut = Math.min(v.offsetTop, this.sec.querySelector('.dire').offsetTop) - y0 - 24; if (tour < 3 && fs * .80 > haut + 1 && haut > 60) return this.fit(haut / .80, tour + 1); this.G.sx = v.offsetLeft - 190; }
     // on a phone the label stops under the bottle: below it the page has one flat colour, so nothing is drawn there and the rest can have every point of the screen
     this.cv.style.height = ph && !cote ? Math.min(H, Math.ceil(bt + hb + 16)) + 'px' : ''; sec.style.backgroundColor = E[this.b.id].anneau; if (!this.dodo) this.z = toile(this.cv); this.plein = false;
   }

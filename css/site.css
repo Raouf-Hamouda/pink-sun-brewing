@@ -35,7 +35,7 @@
 .aube .voir { display: none; }
 
 /* un ciel par bière : le mot s'ouvre, la bouteille prend sa place */
-.ciel { position: relative; min-height: max(var(--ecran), 620px); padding: 0 var(--mr) 0 var(--ml); overflow: hidden; overflow: clip; color: var(--encre); display: grid; align-items: end; }
+.ciel { position: relative; min-height: max(var(--ecran), 560px); padding: 0 var(--mr) 0 var(--ml); overflow: hidden; overflow: clip; color: var(--encre); display: grid; align-items: end; }
 .ciel > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ciel .mot { position: absolute; inset: 0 0 auto 0; height: 0; line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
 .ciel .mot span { position: absolute; top: -.135em; transform-origin: 50% 100%; will-change: transform; } .ciel .mot .g { padding-right: 0; }
@@ -78,10 +78,10 @@
 .ou { background: var(--orange); grid-template-columns: 38fr 62fr; } .ou .txt { padding: 116px var(--mr) 84px 5vw; align-self: end; } .ou .titre { margin-bottom: 34px; text-wrap: nowrap; font-size: clamp(27px, 3.3vw, 54px); }
 .adresses { columns: 2; column-gap: 40px; } .adresses li { break-inside: avoid; padding: 7px 0; position: relative; transition: transform 420ms var(--pousse); } .adresses b { display: block; font: 700 18px/22px 'Texte', sans-serif; } .adresses span { font: 500 14px/19px 'Texte', sans-serif; display: block; }
 .adresses li::before { content: ''; position: absolute; left: -42px; top: 9px; width: 30px; height: 30px; background: url('../img/soleil-trait.svg') center/contain no-repeat; transform: translateX(-26px) rotate(-216deg) scale(0); transition: transform 420ms var(--pousse); } @media (hover: hover) { .adresses li:hover { transform: translateX(34px); } .adresses li:hover::before { transform: none; } }
-.pied { position: relative; min-height: max(var(--ecran), 640px); background: linear-gradient(#5E3CA8 0 calc(100% - 96px), #4D2F92 0); color: var(--creme); overflow: hidden; overflow: clip; padding: 116px var(--mr) 330px var(--ml); display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-content: start; }
+.pied { position: relative; min-height: max(var(--ecran), 560px); background: linear-gradient(#5E3CA8 0 calc(100% - 96px), #4D2F92 0); color: var(--creme); overflow: hidden; overflow: clip; padding: clamp(104px, 15vh, 116px) var(--mr) clamp(170px, calc(100vh - 378px), 330px) var(--ml); display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-content: start; }
 .lettre { margin-top: 34px; display: grid; grid-template-columns: 1fr auto; gap: 12px; max-width: 620px; --bf: var(--rose); --bt: var(--encre); } .lettre input { height: 56px; border-radius: 40px; padding: 0 26px; background: var(--creme); color: var(--encre); font-size: 18px; min-width: 0; } .lettre input::placeholder { color: #6b5f73; opacity: 1; } .lettre .bouton { min-height: 56px; } .lettre .petit { grid-column: 1/-1; min-height: 19px; padding-left: 26px; }
 .liens { display: grid; gap: 28px; justify-self: end; min-width: 290px; } .liens .sous { margin-bottom: 4px; }
-.pied > div { position: relative; z-index: 1; } .pied .dormeur { position: absolute; left: 0; width: 100%; height: 450px; bottom: 96px; z-index: 0; }
+.pied > div { position: relative; z-index: 1; } .pied .dormeur { position: absolute; left: 0; width: 100%; height: min(450px, 58vh); bottom: 96px; z-index: 0; }
 .reflet { position: absolute; z-index: 0; bottom: 0; height: 96px; width: 600px; left: calc(58% - 300px); }
 .voile { position: absolute; inset: calc(var(--decal) * -1) 0 auto 0; height: var(--ecran); z-index: 30; background: rgba(43, 32, 60, .55); }
 .caisse { position: absolute; z-index: 40; inset: calc(var(--decal) * -1) 0 auto auto; height: var(--ecran); width: min(480px, 100vw); background: var(--creme); color: var(--encre); display: grid; grid-template-rows: auto 1fr auto; transform: translateX(102%); visibility: hidden; transition: transform 520ms var(--pousse), visibility 0s 520ms; } .caisse.la { transform: none; visibility: visible; transition: transform 520ms var(--pousse); }
@@ -98,3 +98,11 @@
 /* links, pages */
 .tete nav a[aria-current] { background-size: 100% 2px; } /* a page leaves: the new one waits behind, the old one is a board with an ink side, like the letters */ .neuf { position: absolute; inset: calc(var(--decal) * -1) 0 auto 0; height: var(--ecran); z-index: 5; overflow: hidden; visibility: hidden; contain: strict; } .neuf.attente { transform: translate3d(-300vw, 0, 0); } .penombre { position: absolute; inset: calc(var(--decal) * -1) 0 auto 0; height: var(--ecran); z-index: 6; background: #241733; pointer-events: none; will-change: opacity; } .tranche { position: absolute; top: calc(-60px - var(--decal)); height: calc(var(--ecran) + 120px); width: clamp(9px, 1vw, 15px); margin: 0 -1px; z-index: 11; background: var(--encre); pointer-events: none; will-change: transform; } .tete.copie { z-index: 12; transition: none; } .copie ~ .copie { display: none; } main:focus { outline: 0; }
 .lien { display: inline-block; font: 700 17px/24px 'Texte', sans-serif; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; padding: 6px 0; margin: -2px 0 -6px; } .lien:hover { text-decoration-thickness: 4px; }
+/* a low window (a small laptop, a tablet held sideways): the big words keep their size, what stands under them is drawn a little closer */
+@media (orientation: landscape) and (min-height: 520.02px) and (max-height: 760px) and (min-width: 760.02px) {
+  .ciel .dire, .ciel .prendre { bottom: clamp(84px, 14.4vh, 112px); } .ciel .dire p:not(.sous):not(.petit) { font-size: 15.5px; line-height: 22px; } .ciel .dire .sous { font-size: 18px; margin-bottom: 8px; } .ciel .dire .petit { margin-top: 9px; font-size: 13px; line-height: 17px; }
+  .rang { height: 31px; } .ciel .prix { margin: 11px 0 12px; } .ciel .bouton { min-height: 52px; --e: 10px; white-space: nowrap; font-size: clamp(13px, 1.3vw, 15px); }
+  .projet .txt { padding: 104px var(--mr) min(80px, 9vh) 8vw; gap: 12px; } .projet .txt .titre { font-size: clamp(28px, min(4.1vw, 6.6vh), 50px); margin-bottom: 2px; } .projet .txt p { font-size: 15.5px; line-height: 23px; } .projet .txt .sous { font-size: 18px; line-height: 25px; } .projet .txt .petit { font-size: 13px; line-height: 18px; }
+  .ou .txt { padding: 104px var(--mr) 30px 5vw; } .ou .titre { margin-bottom: 16px; } .adresses li { padding: 4px 0; } .adresses b { font-size: 16px; line-height: 20px; } .adresses span { font-size: 13px; line-height: 17px; }
+  .merch > .titre { padding: 104px var(--mr) 18px var(--ml); font-size: clamp(28px, 5.2vh, 40px); } .murs { min-height: 0; }
+}
