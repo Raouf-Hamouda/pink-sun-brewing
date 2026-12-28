@@ -1,0 +1,96 @@
+/* The window of one screen; the page scrolls inside it and lands on a screen. The browser does the moving */
+.cadre, .cadre body { height: 100%; overflow: hidden; }
+.defile { position: absolute; inset: 0; height: var(--ecran); overflow-x: hidden; overflow-y: scroll; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-color: var(--rose) var(--encre); scrollbar-width: thin; outline: 0; } .defile.libre { scroll-snap-type: y proximity; }
+.fil { position: relative; } .fil > main > *, .pied { scroll-snap-align: start; scroll-snap-stop: always; }
+
+.tete { position: fixed; inset: 0 0 auto 0; z-index: 20; height: 104px; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--mr) 0 var(--ml); color: var(--sur, var(--creme)); pointer-events: none; transition: color var(--t2); }
+.tete > * { pointer-events: auto; }
+.tete .marque { position: absolute; left: 0; top: 0; height: 104px; width: 360px; pointer-events: none; }
+.tete .marque { transition: opacity var(--t2); } .tete .marque canvas { width: 100%; height: 100%; }
+.tete .marque a { position: absolute; left: var(--ml); top: 20px; width: 170px; height: 64px; pointer-events: auto; }
+.tete nav { display: flex; align-items: center; gap: 32px; font: 600 16px/1 'Texte', sans-serif; }
+.tete nav a { text-decoration: none; padding: 14px 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 9px)/0 2px no-repeat; transition: background-size var(--t2) var(--pousse); }
+.tete nav { border-radius: 40px; padding: 0 9px 0 26px; margin-right: -9px; transition: background-color var(--t2); } .tete.photo nav { background: var(--creme); color: var(--encre); }
+.tete nav a:hover { background-size: 100% 2px; }
+.bouton { --e: 24px; position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 var(--e); border-radius: 40px; background: var(--bf, var(--encre)); color: var(--bt, var(--creme)); font: 800 15px/1 'Etiquette', sans-serif; text-transform: uppercase; letter-spacing: .01em; text-decoration: none; overflow: hidden; transition: transform var(--t1), background-color var(--t2), color var(--t2); }
+/* the gesture of the logo: he walks in from the left, pushes the word, takes his place */
+.bouton::before { content: ''; position: absolute; left: 13px; top: 50%; width: 30px; height: 30px; margin-top: -15px; background: url('../img/soleil.svg') center/contain no-repeat; transform: translateX(-54px) rotate(-216deg); transition: transform 520ms var(--pousse); }
+.bouton > span { transition: transform 520ms var(--pousse); }
+.bouton:hover::before, .bouton:focus-visible::before { transform: none; } .bouton:hover > span, .bouton:focus-visible > span { transform: translateX(13px); }
+.bouton:active { transform: scale(.97); }
+.bouton[disabled] { opacity: .45; pointer-events: none; }
+/* the grain of their prints, laid over flat colour */
+.grain::after { content: ''; position: absolute; inset: 0; background: url('../img/grain.png') 0 0/160px 160px; pointer-events: none; }
+/* the lettering of the labels: cream, ink outline, ink side */
+.lettres { color: var(--creme); text-shadow: var(--ombre); }
+.aube { position: relative; height: var(--ecran); min-height: 560px; overflow: hidden; overflow: clip; background: var(--violet); }
+.aube canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.aube h1 span { position: absolute; top: 116px; font-size: min(4.05vw, 8vh); line-height: 1; white-space: nowrap; will-change: transform; }
+.aube .debut { left: var(--ml); } .aube .suite { right: var(--mr); }
+.aube .lui { position: absolute; z-index: 2; border-radius: 50%; }
+.aube .b { position: absolute; transform-origin: 50% 50%; will-change: transform; }
+.aube .b img { width: 100%; height: 100%; transform-origin: 50% 100%; transition: transform 420ms var(--pousse); }
+.aube .b:hover img, .aube .b:focus-visible img { transform: translateY(-16px) rotate(-2.2deg); }
+.aube .voir { display: none; }
+
+/* un ciel par bière : le mot s'ouvre, la bouteille prend sa place */
+.ciel { position: relative; min-height: max(var(--ecran), 620px); padding: 0 var(--mr) 0 var(--ml); overflow: hidden; overflow: clip; color: var(--encre); display: grid; align-items: end; }
+.ciel > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ciel .mot { position: absolute; inset: 0 0 auto 0; height: 0; line-height: 1; letter-spacing: -.02em; white-space: nowrap; }
+.ciel .mot span { position: absolute; top: -.135em; transform-origin: 50% 100%; will-change: transform; } .ciel .mot .g { padding-right: 0; }
+.ciel .bouteille { position: absolute; max-width: none; transform-origin: 50% 100%; will-change: transform; }
+.ciel .dire { position: absolute; left: var(--ml); bottom: 112px; width: min(27em, calc(var(--x) - var(--r) - var(--ml) - 28px)); }
+.ciel .dire .sous { margin-bottom: 14px; } .ciel .dire .petit { margin-top: 14px; text-wrap: balance; }
+.ciel .prendre { position: absolute; left: calc(var(--x) + var(--r) + 24px); right: var(--mr); bottom: 112px; max-width: 440px; margin-left: auto; }
+.rangs { border: 0; display: grid; }
+.rang { position: relative; display: grid; grid-template-columns: 50px 1fr; align-items: center; height: 36px; cursor: pointer; }
+.rang input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.rang b { justify-self: start; display: grid; place-items: center; min-width: 46px; height: 28px; margin-left: -9px; border-radius: 20px; font: 800 19px/1 'Etiquette', sans-serif; transition: background-color var(--t1), color var(--t1); } .rang.pris b { background: var(--bf, var(--encre)); color: var(--bt, var(--creme)); }
+.rang i { display: block; height: 100%; } .rangs { position: relative; } .caps { position: absolute; z-index: 2; inset: -80px -80px -320px; width: calc(100% + 160px); height: calc(100% + 400px); max-width: none; pointer-events: none; }
+@media (hover: hover) { .rang:not(.pris):hover b { box-shadow: inset 0 0 0 2px currentColor; } } .rang:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 2px; border-radius: 8px; }
+.prix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 16px 0 18px; max-width: none; font-variant-numeric: tabular-nums; } .prix { position: relative; } .prix .petit { flex: 1 1 150px; } .chiffres span { display: inline-block; transform-origin: 50% 100%; will-change: transform; } .tombe { position: absolute; z-index: 5; pointer-events: none; will-change: transform; } .prix strong, .tombe { font: 800 clamp(27px, 3vw, 46px)/1 'Etiquette', sans-serif; letter-spacing: -.015em; white-space: nowrap; }
+.ciel .bouton { width: 100%; min-height: 56px; }
+.clair { color: var(--creme); --bf: var(--creme); --bt: var(--encre); } 
+
+/* les mots qui passent, l'en-tête s'efface quand on descend */
+.tete { transition: transform 420ms var(--pousse), color var(--t2); } .tete.cachee { transform: translateY(-110%); }
+.panier, .ouvrir { font: 800 15px/1 'Etiquette', sans-serif; text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; }
+.panier b { display: grid; place-items: center; width: 40px; height: 40px; padding: 11px 0 0; background: url('../img/carton.svg') center/contain no-repeat; color: var(--encre); font: 800 14px/1 'Etiquette', sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ouvrir { display: none; }
+.toast { position: relative; height: var(--ecran); min-height: 560px; overflow: hidden; overflow: clip; background: #DDEBF4; }
+.toast img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 47%; }
+.toast .soleil-ciel { position: absolute; width: min(60vh, 34vw); aspect-ratio: 1; left: 60.5%; top: 42.5%; transform: translate(-50%, -50%); }
+.toast h2 { position: absolute; left: 43.5%; bottom: 112px; font-size: clamp(30px, 3.55vw, 62px); line-height: 1; white-space: nowrap; }
+.projet, .ou { position: relative; display: grid; grid-template-columns: 46fr 54fr; min-height: var(--ecran); background: var(--rose-pale); overflow: hidden; overflow: clip; }
+.projet figure, .ou figure { position: relative; z-index: 1; margin-top: 104px; min-height: calc(100% - 104px); } .projet figure img, .ou figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.projet .curieux { position: absolute; z-index: 0; left: calc(46% - 236px); top: -2px; width: 196px; height: 196px; }
+.projet .txt { padding: 116px var(--mr) 104px 10vw; align-self: end; display: grid; gap: 18px; position: relative; z-index: 2; } .projet .txt .titre { margin-bottom: 6px; font-size: clamp(30px, 4.1vw, 66px); } .projet .txt .petit { max-width: 66ch; }
+.merch { background: var(--creme); min-height: var(--ecran); display: grid; grid-template-rows: auto 1fr; }
+.merch > .titre { padding: 116px var(--mr) 32px var(--ml); max-width: none; }
+.murs { display: flex; min-height: 440px; } .geant { display: none; }
+.mur { position: relative; flex: 1 1 0; background: var(--m); overflow: hidden; overflow: clip; transition: flex-grow 620ms var(--pousse); display: flex; flex-direction: column; justify-content: flex-end; } .mur canvas { position: absolute; inset: 0 0 auto 0; width: 100%; height: calc(100% - 178px); }
+@media (hover: hover) { .mur:hover, .mur:focus-within { flex-grow: 1.3; } }
+.achat { position: relative; padding: 0 18px 22px; display: grid; gap: 8px; }
+.achat .rangee { display: block; width: 100%; border-radius: 24px; background: var(--creme); color: var(--encre); text-align: left; } .achat > button.rangee, .rangee p { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; font: 600 16px/1 'Texte', sans-serif; white-space: nowrap; max-width: none; } .achat .rangee b { font-weight: 700; } .achat .rangee span { font-variant-numeric: tabular-nums; } .achat > button.rangee { transition: background-color var(--t1), color var(--t1); }
+.rangee p { min-height: 0; padding-top: 16px; } .tailles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; padding: 4px 10px 8px; } .tailles button { display: grid; place-items: center; height: 44px; font: 800 15px/1 'Etiquette', sans-serif; border-radius: 22px; transition: background-color var(--t1), color var(--t1); }
+@media (hover: hover) { .achat > button.rangee:hover, .tailles button:hover { background: var(--encre); color: var(--creme); } } .achat > button.rangee:active, .tailles button:active { background: var(--encre); color: var(--creme); }
+.ou { background: var(--orange); grid-template-columns: 38fr 62fr; } .ou .txt { padding: 116px var(--mr) 84px 5vw; align-self: end; } .ou .titre { margin-bottom: 34px; text-wrap: nowrap; font-size: clamp(27px, 3.3vw, 54px); }
+.adresses { columns: 2; column-gap: 40px; } .adresses li { break-inside: avoid; padding: 7px 0; position: relative; transition: transform 420ms var(--pousse); } .adresses b { display: block; font: 700 18px/22px 'Texte', sans-serif; } .adresses span { font: 500 14px/19px 'Texte', sans-serif; display: block; }
+.adresses li::before { content: ''; position: absolute; left: -42px; top: 9px; width: 30px; height: 30px; background: url('../img/soleil-trait.svg') center/contain no-repeat; transform: translateX(-26px) rotate(-216deg) scale(0); transition: transform 420ms var(--pousse); } @media (hover: hover) { .adresses li:hover { transform: translateX(34px); } .adresses li:hover::before { transform: none; } }
+.pied { position: relative; min-height: max(var(--ecran), 640px); background: linear-gradient(#5E3CA8 0 calc(100% - 96px), #4D2F92 0); color: var(--creme); overflow: hidden; overflow: clip; padding: 116px var(--mr) 330px var(--ml); display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-content: start; }
+.lettre { margin-top: 34px; display: grid; grid-template-columns: 1fr auto; gap: 12px; max-width: 620px; --bf: var(--rose); --bt: var(--encre); } .lettre input { height: 56px; border-radius: 40px; padding: 0 26px; background: var(--creme); color: var(--encre); font-size: 18px; min-width: 0; } .lettre input::placeholder { color: #6b5f73; opacity: 1; } .lettre .bouton { min-height: 56px; } .lettre .petit { grid-column: 1/-1; min-height: 19px; padding-left: 26px; }
+.liens { display: grid; gap: 28px; justify-self: end; min-width: 290px; } .liens .sous { margin-bottom: 4px; }
+.pied > div { position: relative; z-index: 1; } .pied .dormeur { position: absolute; left: 0; width: 100%; height: 450px; bottom: 96px; z-index: 0; }
+.reflet { position: absolute; z-index: 0; bottom: 0; height: 96px; width: 600px; left: calc(58% - 300px); }
+.voile { position: fixed; inset: 0; z-index: 30; background: rgba(43, 32, 60, .55); }
+.caisse { position: fixed; z-index: 40; inset: 0 0 0 auto; width: min(480px, 100vw); background: var(--creme); color: var(--encre); display: grid; grid-template-rows: auto 1fr auto; transform: translateX(102%); visibility: hidden; transition: transform 520ms var(--pousse), visibility 0s 520ms; } .caisse.la { transform: none; visibility: visible; transition: transform 520ms var(--pousse); }
+.caisse header { display: flex; justify-content: space-between; align-items: center; padding: 26px 22px 14px 32px; } .fermer { width: 48px; height: 48px; display: grid; place-items: center; }
+.lignes { overflow: auto; padding: 0 32px; overscroll-behavior: contain; } .lignes li { display: grid; grid-template-columns: 54px 1fr auto; gap: 18px; align-items: center; padding: 14px 0; border-bottom: 1.5px solid rgb(43 43 42 / .16); } .lignes .vu { height: 92px; width: 54px; display: grid; place-items: center; } .lignes img { max-height: 92px; width: auto; max-width: 54px; } .lignes i { display: block; width: 50px; height: 66px; background: var(--m) url('../img/mascotte.svg') center 42%/74% no-repeat; }
+.lignes b { display: block; font: 800 18px/1.1 'Etiquette', sans-serif; text-transform: uppercase; } .lignes .q { display: inline-flex; align-items: center; margin-top: 6px; border-radius: 30px; background: #F4DFEC; } .lignes .q button { width: 40px; height: 40px; font: 700 20px/1 'Texte', sans-serif; } .lignes .q span { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; } .lignes strong { font-variant-numeric: tabular-nums; } .lignes .vide { display: block; border: 0; padding: 30px 0; }
+.caisse .bas { padding: 12px 32px calc(26px + env(safe-area-inset-bottom)); display: grid; gap: 14px; } .route canvas { display: block; width: calc(100% + 36px); height: 168px; margin: -52px -18px 0; pointer-events: none; } .route p { transition: none; } .route.gagne p { font: 800 17px/22px 'Etiquette', sans-serif; text-transform: uppercase; } .total { display: flex; justify-content: space-between; align-items: baseline; font: 800 26px/1 'Etiquette', sans-serif; max-width: none; font-variant-numeric: tabular-nums; } .caisse .bouton { width: 100%; min-height: 56px; }
+.pluie { position: fixed; inset: 0; z-index: 27; width: 100%; height: 100%; pointer-events: none; } .loge { position: absolute; inset: 0; z-index: 26; overflow: hidden; overflow: hidden; overflow: clip; pointer-events: none; } .acteur { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; will-change: transform; }
+@media (max-width: 1120px) { .tete nav { gap: 20px; } .tete nav > a:nth-child(3) { display: none; } }
+
+/* links, pages */
+.tete nav a[aria-current] { background-size: 100% 2px; } /* a page leaves: the new one waits behind, the old one is a board with an ink side, like the letters */ .neuf { position: fixed; inset: 0; z-index: 5; overflow: hidden; visibility: hidden; contain: strict; } .neuf.attente { transform: translate3d(-300vw, 0, 0); } .penombre { position: fixed; inset: 0; z-index: 6; background: #241733; pointer-events: none; will-change: opacity; } .tranche { position: fixed; top: -60px; bottom: -60px; width: clamp(9px, 1vw, 15px); margin: 0 -1px; z-index: 11; background: var(--encre); pointer-events: none; will-change: transform; } .tete.copie { z-index: 12; transition: none; } .copie ~ .copie { display: none; } main:focus { outline: 0; }
+.lien { display: inline-block; font: 700 17px/24px 'Texte', sans-serif; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; padding: 6px 0; margin: -2px 0 -6px; } .lien:hover { text-decoration-thickness: 4px; }
