@@ -83,4 +83,5 @@ let arret; Page.sur_defile(() => { clearTimeout(arret); arret = setTimeout(() =>
 
 /* the first page */
 const m = $('main'); Page.jusque(m, Page.H); root.Panier.relever(m); root.Panier.teinte(); entete(ici); Page.tard = location.hash || A.still() || history.state && history.state.y ? 0 : performance.now() + (ici === 'index' ? 4000 : 1200); Page.reste(m).then(() => { if (location.hash && $(location.hash)) Page.va($(location.hash).offsetTop); else if (history.state && history.state.y) Page.va(revient(history.state)); root.Panier.repos(); }); root.Passage = { aller, physique, get ici() { return ici; } };
+if (root.name === 'charte') { const s = document.createElement('script'); s.src = 'js/charte-cadre.js'; document.body.append(s); }
 })(window);

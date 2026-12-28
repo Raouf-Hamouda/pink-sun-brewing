@@ -74,9 +74,11 @@ function drawLogo(ctx, f, col) {
   if (col.skin !== null) { ctx.save(); ctx.translate(S.x0, 0); S.paint(ctx, r.p, col); ctx.restore(); }
 }
 /* `petit` = the pages made for the hand: a phone, or a tablet held upright. `couche` = a phone on its side. The same words stand in css/tel.css */
-const COUCHE = '(max-height: 520px) and (orientation: landscape) and (max-width: 1100px)', TEL = '(max-width: 760px), (orientation: portrait) and (max-width: 1100px), ' + COUCHE, lire = q => !!root.matchMedia && root.matchMedia(q).matches;
+const COUCHE = '(min-aspect-ratio: 6/5) and (max-width: 960px), (min-aspect-ratio: 6/5) and (max-width: 1100px) and (max-height: 580px)', TEL = '(max-width: 960px), (max-aspect-ratio: 119999/100000) and (max-width: 1100px), (max-height: 580px) and (max-width: 1100px)', lire = q => !!root.matchMedia && root.matchMedia(q).matches;
 let P = null; const mesure = () => P || (P = [lire(TEL), lire(COUCHE)]), petit = () => mesure()[0], couche = () => mesure()[1]; if (root.addEventListener) root.addEventListener('resize', () => { P = null; });
-root.Anime = { petit, couche, Spring, Flesh, FILM, filmAt, drawLogo, DT };
+/* the contour of the logo on a flat ground: the deep colour of the beer that owns this ground */
+const PROFOND = { '#FFB017': '#1150AA', '#A0B8F2': '#1150AA', '#4271E5': '#1150AA', '#FFC95E': '#FD6A03', '#FFD86E': '#FD6A03', '#F981CB': '#5E3CA8', '#FCC0E5': '#5E3CA8', '#7B54C6': '#5E3CA8', '#249255': '#0B7D40', '#9FD6B4': '#0B7D40', '#FFBE82': '#0B7D40' }, FORTS = ['#1150AA', '#5E3CA8', '#0B7D40', '#FD6A03'], contourDe = f => PROFOND[f] || (FORTS.includes(f) ? f : '#5E3CA8');
+root.Anime = { petit, couche, Spring, Flesh, FILM, filmAt, drawLogo, contourDe, DT };
 if (typeof module !== 'undefined') module.exports = root.Anime;
 })(typeof window !== 'undefined' ? window : globalThis);
 /* ---------------------------------------------------------------- the logo on a page: <canvas class="logo-vivant"> */
