@@ -1,7 +1,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), ph = () => window.Anime.petit();
   // the logo in the corner: his room starts at the edge of the window
-  const cv = $('#logo'), logo = new Anime.Logo(cv, { place: (l, r, d) => { const ml = parseFloat(getComputedStyle($('.tete')).paddingLeft), w = ph() ? Math.min(innerWidth >= 700 ? 150 : 124, innerWidth - 150) : 170, k = w / 4472; l.k = k * d; l.o.brewing = !ph(); l.o.pad = [ml / k, (r.height / 2) / k - 845, 0, 0]; } });
+  const cv = $('#logo'), logo = new Anime.Logo(cv, { place: (l, r, d) => { const ml = parseFloat(getComputedStyle($('.tete')).paddingLeft), w = Math.min($('.marque a').offsetWidth, innerWidth - 150), k = w / 4472; l.k = k * d; l.o.brewing = w > 140; l.o.pad = [ml / k, (r.height / 2) / k - 845, 0, 0]; } });
   Anime.watch.push(logo); window.logo = logo; $('.marque a').addEventListener('pointerenter', () => logo.t >= Anime.FILM.dur && logo.tour(10));
   const acteur = window.acteur = new Acteur(logo);
   // the opening. The first time it is the whole film; when you come back everything already stands there, and he runs in to take his place

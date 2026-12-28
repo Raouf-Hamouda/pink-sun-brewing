@@ -8,7 +8,7 @@ let E = [], la = null, doigt = false, y0 = 0, arret, H0 = 0;
 
 /* the screens of the page, in their order: a section, or on a phone each half of a section that tells a story */
 function relever() {
-  const m = document.querySelector('main'), pied = document.querySelector('.pied'), deux = A.petit() && !A.couche(); E = [...m.children, pied].filter(s => s.offsetHeight).flatMap(s => deux && s.matches('.recit') ? [s, ...s.querySelectorAll('.deux')] : [s]);
+  const m = document.querySelector('main'), pied = document.querySelector('.pied'), deux = A.petit(); E = [...m.children, pied].filter(s => s.offsetHeight).flatMap(s => deux && s.matches('.recit') ? [s, ...s.querySelectorAll('.deux')] : [s]);
   mesurer();
 }
 /* a screen that needs more room than the window is read freely, then the step comes back */

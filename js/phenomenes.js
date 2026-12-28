@@ -11,7 +11,7 @@ const haut = ext => { let m = 1e9; S.shape({ legs: false, face: false, ext }).fo
 class Scene {
   constructor(sec) {
     this.sec = sec; this.cv = $('canvas', sec); this.c = this.cv.getContext('2d'); this.lu = $('.lu', sec); this.gros = $('.gros', sec); { const e = E[sec.dataset.jeu], h = /mirage|greenray/.test(sec.dataset.jeu) ? e.haut : e.anneau; sec.style.backgroundColor = h; sec.dataset.bords = h + ' ' + (sec.dataset.jeu === 'zodiac' ? e.bas : e.anneau); } this.t = 0; this.seen = false; this.loop = dt => { this.t += dt; this.pas(dt); this.dessin(); return this.seen && !still(); }; this.loop.calme = () => this.calme;
-    new ResizeObserver(() => { if (!sec.isConnected) return; const z = toile(this.cv); Object.assign(this, { W: z.W, H: z.H, B: z.H - (root.ECRAN ? root.ECRAN.barre : 0), d: z.d, ph: A.petit() }); this.fit(); this.peint(); }).observe(sec);
+    new ResizeObserver(() => { if (!sec.isConnected) return; const z = toile(this.cv); Object.assign(this, { W: z.W, H: z.H, B: z.H - (root.ECRAN ? root.ECRAN.barre : 0), d: z.d, ph: A.petit() && !A.couche() }); this.fit(); this.peint(); }).observe(sec);
     new IntersectionObserver(e => { const v = e[e.length - 1]; this.seen = v.intersectionRatio > .25; if (this.seen) { this.vu && this.vu(); still() ? this.peint() : vis(this.loop); } }, { threshold: [0, .25, .5] }).observe(sec);
   }
   get calme() { return false; }

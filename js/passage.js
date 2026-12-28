@@ -35,6 +35,9 @@ function preparer(f, hash, y) {
   })(); return N;
 }
 
+/* the page that has left gives its memory back once he has taken his place, one drawing at a time: the phone never does it while something moves */
+const ranger = async m => { await attendre(1300); for (const c of m.querySelectorAll('canvas')) { while (Page.passe) await attendre(200); c.width = c.height = 0; await image(); } };
+
 async function aller(f, o = {}) {
   const P = root.PAGES && root.PAGES[f]; if (!P) { location.href = f + '.html' + (o.hash || ''); return; }
   if (Page.passe) { suite = f === vers && !o.hash ? null : [f, o]; return; } vers = f; const presse = !A.still() && root.acteur.etat === 'logo' && $('#logo').animate([{ transform: 'none' }, { transform: 'translate3d(0,3px,0) scale(1.03,.90)' }], { duration: 150, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'both' }); const acteur = root.acteur, W = innerWidth, H = Page.H, sens = RANG.indexOf(f) >= RANG.indexOf(ici) ? 1 : -1, petit = A.petit(), hash = o.hash || ''; if (pret && (pret.f !== f || pret.hash !== hash || o.y || pret.W !== W || pret.H !== H)) jeter(); clearTimeout(oubli);
@@ -44,7 +47,7 @@ async function aller(f, o = {}) {
   if (aube) aube.attend(true);
   const prets = Promise.race([Promise.all([...N.vues, ...N.attentes]), attendre(2600)]);
   const finir = () => {
-    vieux.remove(); vider(vieux); pied.removeAttribute('style'); pied.before(m); boite.remove(); if (parMenu) { menu.style.transition = 'none'; root.Panier.menuFerme(); menu.style.transform = menu.style.zIndex = ''; } document.documentElement.style.background = P.fond; document.body.dataset.page = NAV[f] || ''; ici = f; Page.va(y); m.focus({ preventScroll: true }); root.Panier.relever(m); root.Panier.teinte();
+    vieux.remove(); ranger(vieux); pied.removeAttribute('style'); pied.before(m); boite.remove(); if (parMenu) { menu.style.transition = 'none'; root.Panier.menuFerme(); menu.style.transform = menu.style.zIndex = ''; } document.documentElement.style.background = P.fond; document.body.dataset.page = NAV[f] || ''; ici = f; Page.va(y); m.focus({ preventScroll: true }); root.Panier.relever(m); root.Panier.teinte();
   };
   const apres = () => { Page.passe = false; Page.tard = performance.now() + (A.still() ? 0 : 1500); Page.reste(m).then(() => { menu.style.transition = ''; }); if (suite) { const s = suite; suite = null; aller(...s); } };
   if (A.still()) { finir(); entete(f); K.degeler(); acteur.rentrer(); return apres(); }
