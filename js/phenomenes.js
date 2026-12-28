@@ -10,8 +10,8 @@ const haut = ext => { let m = 1e9; S.shape({ legs: false, face: false, ext }).fo
 
 class Scene {
   constructor(sec) {
-    this.sec = sec; this.cv = $('canvas', sec); this.c = this.cv.getContext('2d'); this.lu = $('.lu', sec); this.gros = $('.gros', sec); this.t = 0; this.seen = false; this.loop = dt => { this.t += dt; this.pas(dt); this.dessin(); return this.seen && !still(); }; this.loop.calme = () => this.calme;
-    new ResizeObserver(() => { if (!sec.isConnected) return; const z = toile(this.cv); Object.assign(this, { W: z.W, H: z.H, d: z.d, ph: A.petit() }); this.fit(); this.peint(); }).observe(sec);
+    this.sec = sec; this.cv = $('canvas', sec); this.c = this.cv.getContext('2d'); this.lu = $('.lu', sec); this.gros = $('.gros', sec); { const e = E[sec.dataset.jeu], h = /mirage|greenray/.test(sec.dataset.jeu) ? e.haut : e.anneau; sec.style.backgroundColor = h; sec.dataset.bords = h + ' ' + (sec.dataset.jeu === 'zodiac' ? e.bas : e.anneau); } this.t = 0; this.seen = false; this.loop = dt => { this.t += dt; this.pas(dt); this.dessin(); return this.seen && !still(); }; this.loop.calme = () => this.calme;
+    new ResizeObserver(() => { if (!sec.isConnected) return; const z = toile(this.cv); Object.assign(this, { W: z.W, H: z.H, B: z.H - (root.ECRAN ? root.ECRAN.barre : 0), d: z.d, ph: A.petit() }); this.fit(); this.peint(); }).observe(sec);
     new IntersectionObserver(e => { const v = e[e.length - 1]; this.seen = v.intersectionRatio > .25; if (this.seen) { this.vu && this.vu(); still() ? this.peint() : vis(this.loop); } }, { threshold: [0, .25, .5] }).observe(sec);
   }
   get calme() { return false; }
@@ -40,7 +40,7 @@ class Rayon extends Scene {
     else if (s === 'nuit') { this.h -= .5 * dt; this.eclat += dt; if (this.u > 1.15) { this.etat = 'leve'; this.u = 0; this.saut.set(this.h); } }
     else { for (let i = 0; i < n; i++) this.saut.go(s === 'gagne' ? .62 : s === 'tot' ? Math.max(.25, this.h) : 1.12); this.h = this.saut.x; if (s === 'gagne' ? this.u > 3.4 : this.u > (s === 'tot' ? .85 : 1.0)) { if (s === 'leve') this.nouveau(); else { this.etat = 'leve'; this.u = 0; } } if (s === 'leve') { this.gagne = this.gagne > 0 ? -1 : this.gagne; this.eclat = -1; } }
   }
-  fit() { const { W, H, ph } = this; this.x = ph ? W * .5 : W * .67; this.hz = H * (ph ? .70 : .64); this.r = ph ? Math.min(W * .36, (this.hz - this.sousTexte - 10) / 2.12) : Math.min(H * .30, W * .19); }
+  fit() { const { W, H, ph } = this; this.x = ph ? W * .5 : W * .67; this.hz = ph ? this.B * .70 : H * .64; this.r = ph ? Math.min(W * .36, (this.hz - this.sousTexte - 10) / 2.12) : Math.min(H * .30, W * .19); }
   dessin() {
     const { c, W, H, d, x, hz, r, h, t } = this, e = E.greenray, y = hz - h * r, bas = clamp((1.1 - h) / 2.1, 0, 1); c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = e.haut; c.fillRect(0, 0, W, H);
     const g = this.gagne; if (g >= 0) { const u = 1 - Math.pow(1 - clamp(g / .5, 0, 1), 3); c.save(); c.beginPath(); c.rect(0, 0, W, hz); c.clip(); disc(c, x, hz, u * Math.hypot(Math.max(x, W - x), hz) * 1.02, '#25B565'); disc(c, x, hz, smooth((g - .12) / .5) * Math.hypot(Math.max(x, W - x), hz) * 1.02, e.champ); const f = smooth((g - .3) / .7); c.fillStyle = e.rayon; for (let i = 0; i < 9; i++) { const an = -Math.PI + (i + .5) / 9 * Math.PI + .02 * Math.sin(t * .8 + i), w = Math.PI / 18 * .5 * f, L = W * 1.4; c.beginPath(); c.moveTo(x, hz); c.lineTo(x + L * Math.cos(an - w), hz + L * Math.sin(an - w)); c.lineTo(x + L * Math.cos(an + w), hz + L * Math.sin(an + w)); c.fill(); } c.restore(); }
@@ -69,7 +69,7 @@ class Annee extends Scene {
     const j = Math.round(this.j) % 365, d = new Date(AN0 + j * DJ), h = heures(j), m = Math.round(h * 60), k = j === this.ete ? 1 : j === this.hiver ? -1 : 0; if (j === this.dj) return; this.dj = j; this.gros.textContent = `${d.getUTCDate() === 1 ? '1er' : d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; this.dit(`${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} de jour${k > 0 ? ', le plus long de l’année' : k < 0 ? ', le plus court de l’année' : ''}.`); if (document.activeElement !== this.rg) this.rg.value = j; this.rg.setAttribute('aria-valuetext', this.gros.textContent + ', ' + this.lu.textContent); if (k > 0) this.fete.v += 9;
   }
   pas(dt) { const n = Math.max(1, Math.round(dt / A.DT)); for (let i = 0; i < n; i++) { this.r0.go(0); this.fete.go(0); } if (!this.p && this.v) { this.a += this.v * dt; this.v *= Math.exp(-1.9 * dt); if (Math.abs(this.v) < 1.2) this.v = 0; } this.lire(); }
-  fit() { const { W, H, ph } = this; if (ph) { const b = this.sousTexte + 24; this.R = Math.min(W * .262, (H - b - 34) / 3.44); this.x = W / 2; this.y = (b + H - 34) / 2; } else { this.R = Math.min(H * .255, W * .17); this.x = W * .69; this.y = H * .555; } }
+  fit() { const { W, H, B, ph } = this; if (ph) { const b = this.sousTexte + 24; this.R = Math.min(W * .262, (B - b - 26) / 3.44); this.x = W / 2; this.y = (b + B - 26) / 2; } else { this.R = Math.min(H * .255, W * .17); this.x = W * .69; this.y = H * .555; } }
   dessin() {
     const { c, W, H, d, x, y, R, t } = this, e = E.solstice, a = this.a + this.r0.x, h = heures(this.j), u = clamp((h - 8.2) / 8, 0, 1), f = this.fete.x; c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = e.anneau; c.fillRect(0, 0, W, H); disc(c, x, y, R * 1.72, e.champ); c.lineCap = 'round';
     for (let i = 0; i < 30; i++) { const an = -Math.PI / 2 + ((i + .5) * 365 / 30 - a) / 365 * TAU, co = Math.cos(an), si = Math.sin(an), p = Math.exp(-(1 + si) * 26), l = R * (.80 + this.L[i] / 24 * 1.10 * (1 + .10 * f * Math.sin(i * 2.4))); c.lineWidth = R * (.085 + .035 * p); c.strokeStyle = si < 0 ? e.astre : e.eau; c.beginPath(); c.moveTo(x + R * .82 * co, y + R * .82 * si); c.lineTo(x + l * co, y + l * si); c.stroke(); }
@@ -94,7 +94,7 @@ class Bande extends Scene {
   }
   get calme() { return !this.p && this.u.quiet(this.but, .002) && Math.abs(this.vit) < 3 && this.age[((Math.round(this.u.x) % 12) + 12) % 12] > 3; }
   ecart(i) { return ((i - this.u.x + 6) % 12 + 12) % 12 - 6; }
-  fit() { const { W, H, ph } = this; this.x = ph ? W / 2 : W * .68; const b = this.sousTexte; this.T = ph ? Math.min(W * .74, (H * .90 - b - H * .13) / 1.10) : Math.min(H * .56, W * .40); this.y = ph ? b + 16 + this.T * .66 : H * .455; this.D = ph ? W * .92 : W * .50; this.sol = H * (ph ? .90 : .885); this.k = (ph ? H * .155 : H * .215) / 1689; if (still()) this.age.fill(9); }
+  fit() { const { W, H, B, ph } = this; this.x = ph ? W / 2 : W * .68; const b = this.sousTexte; this.T = ph ? Math.min(W * .74, (B * .92 - b - B * .13) / 1.10) : Math.min(H * .56, W * .40); this.y = ph ? b + 16 + this.T * .66 : H * .455; this.D = ph ? W * .92 : W * .50; this.sol = ph ? B * .92 : H * .885; this.k = (ph ? B * .155 : H * .215) / 1689; if (still()) this.age.fill(9); }
   dessin() {
     const { c, W, H, d, x, y, T, D, sol, k, t } = this, e = E.zodiac; c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = e.anneau; c.fillRect(0, 0, W, H); c.fillStyle = e.champ; c.beginPath(); c.ellipse(x, y + T * .03, T * .66, T * .69, 0, 0, TAU); c.fill(); const voile = this.ph ? () => 1 : px => smooth((px - W * .385) / (W * .075));
     for (let i = 0; i < 12; i++) { const X = x - this.ecart(i) * D; if (X < -T || X > W + T) continue; const s = this.S[i], g = this.age[i], ordre = this.lum[i], P = s.e.map((q, j) => [X + q[0] * T * .92, y + q[1] * T * .92, q[2], T * .021 * Math.pow(1.32, 4.6 - q[2])]), a = clamp(g * 3, 0, 1); c.lineWidth = Math.max(3, T * .011); c.lineCap = 'round'; c.strokeStyle = e.astre;
@@ -116,7 +116,7 @@ class Chaleur extends Scene {
   }
   vu() { if (still() && this.etat === 'vient') this.etat = 'la'; }
   get hb() { return this.H * (this.ph ? .30 : .47) * mix(.72, 1.12, clamp((this.py - .70) / .20, 0, 1)); }
-  touche([x, y], k) { const h = this.hb, X = this.px * this.W, Y = this.py * this.H; return Math.abs(x - X) < h * .20 * k && y > Y - h * (1 + .08 * k) && y < Y + h * .10; }
+  touche([x, y], k) { const h = this.hb, X = this.px * this.W, Y = this.py * (this.ph ? this.B : this.H); return Math.abs(x - X) < h * .20 * k && y > Y - h * (1 + .08 * k) && y < Y + h * .10; }
   fuit() { this.etat = 'part'; this.u = 0; this.n++; this.dit(['', 'Presque.', 'Encore raté.', 'Elle était là.', 'La prochaine est la bonne.'][this.n]); }
   place() { const [a, b] = this.ph ? [.20, .80] : [.44, .90], v = this.px; for (let i = 0; i < 20; i++) { this.px = a + (b - a) * Math.random(); if (Math.abs(this.px - v) > (b - a) * .34) break; } this.py = this.n >= FUITES ? .88 : .72 + .14 * Math.random(); if (this.n >= FUITES) this.px = this.ph ? .30 : .62; }
   prend() { this.etat = 'prise'; this.u = 0; this.w = 1.5; this.th = 0; this.dit('Attrapée. Celle-ci est vraie.'); this.sec.classList.add('gagne'); this.ok.tabIndex = this.enc.tabIndex = 0; if (still()) this.peint(); }
@@ -126,11 +126,11 @@ class Chaleur extends Scene {
     const n = Math.max(1, Math.round(dt / A.DT)); for (let i = 0; i < n; i++) { this.xs.go(this.cotes[this.ou()]); this.sun.go(s === 'prise' ? 1 : 0); this.or.go(s === 'part' ? 1 : 0); if (this.w || this.th) { const h = A.DT, sg = this.th > 0 || (!this.th && this.w > 0) ? 1 : -1; this.w += -sg * h * 217 * Math.sin(.2726 - Math.abs(this.th)); const z = this.th + this.w * h; if (this.th && z * this.th <= 0) { this.w *= .80; this.th = 0; if (Math.abs(this.w) < .05) this.w = 0; } else this.th = z; } }
     if (s === 'prise') this.course = Math.min(1, this.course + dt / .85);
   }
-  fit() { const { W, H, ph } = this; this.hz = H * (ph ? .58 : .56); this.r = ph ? W * .21 : H * .235; this.cotes = ph ? [W * .22, W * .78] : [W * .525, W * .87]; if (!this.xs) this.xs = new A.Spring(.75, .74, this.cotes[1]); this.xs.set(this.cotes[this.ou()]); }
+  fit() { const { W, H, ph } = this; this.hz = ph ? this.B * .60 : H * .56; this.r = ph ? W * .21 : H * .235; this.cotes = ph ? [W * .22, W * .78] : [W * .525, W * .87]; if (!this.xs) this.xs = new A.Spring(.75, .74, this.cotes[1]); this.xs.set(this.cotes[this.ou()]); }
   /* he keeps the other side of the horizon, to see the bottle */
   ou() { return this.px > (this.ph ? .5 : .69) ? 0 : 1; }
   dessin() {
-    const { c, W, H, d, hz, q, t, th = 0 } = this, sx = this.xs ? this.xs.x : W * .8, e = E.mirage, X = this.px * W, Y = this.py * H, h = this.hb, vraie = this.n >= FUITES, air = vraie ? 0 : 1; c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = e.haut; c.fillRect(0, 0, W, H);
+    const { c, W, H, d, hz, q, t, th = 0 } = this, sx = this.xs ? this.xs.x : W * .8, e = E.mirage, X = this.px * W, Y = this.py * (this.ph ? this.B : H), h = this.hb, vraie = this.n >= FUITES, air = vraie ? 0 : 1; c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = e.haut; c.fillRect(0, 0, W, H);
     // he is the sun on the horizon and follows the bottle with his eyes
     const la = this.course, p = clamp((X - sx) / (W * .4), -1, 1), y0 = hz - this.r * .20; if (la < 1) { c.save(); c.beginPath(); c.rect(0, 0, W, hz); c.clip(); lui(c, sx, y0 + this.r * 1.7 * smooth(la * 2.2), this.r, { legs: false, turn: t * .12 + (sx - this.cotes[0]) / (this.r * 1.1), gx: p, gy: .75, mouth: 1 + .28 * this.or.x, brow: [this.or.x, this.or.x], squint: .3 * Math.max(0, this.or.x), blink: cligne(t, 3.9) }); c.restore(); }
     c.fillStyle = e.anneau; c.fillRect(0, hz, W, H - hz + 1); c.fillStyle = e.champ; c.beginPath(); c.ellipse(W * (this.ph ? .5 : .67), H * 1.02, W * (this.ph ? .74 : .40), (H - hz) * .92, 0, 0, TAU); c.save(); c.clip(); c.fillRect(0, hz, W, H); c.restore();

@@ -15,9 +15,8 @@ function vis(f) { if (gele && !f.libre) { gele.add(f); return; } vivants.add(f);
 const geler = () => { gele = gele || new Set(); vivants.forEach(f => { if (f.libre) return; vivants.delete(f); if (f.garde) gele.add(f); }); }, degeler = () => { const g = gele; gele = null; if (g) g.forEach(vis); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && vivants.size && !run) { run = true; last = performance.now(); requestAnimationFrame(clock); } });
 
-/* the height of one screen, with the bars of the browser; the height of the header */
-const tete = () => { const t = document.querySelector('.tete'); return t ? t.offsetHeight : 72; };
-const svh = () => root.DEFILE ? root.DEFILE.clientHeight : root.innerHeight;
+/* where the header ends; what can be read between the clock and the bar of the browser */
+const tete = () => root.ECRAN ? root.ECRAN.haut : 72, svh = () => root.ECRAN ? root.ECRAN.libre : root.innerHeight;
 /* a picture ready to be drawn at once. On line it is fetched and unpacked beside the page, which never waits for it; opened from the disk, one by one, when nothing moves */
 const repos = () => new Promise(ok => { const f = () => root.Page && root.Page.passe ? setTimeout(f, 120) : ok(); root.requestIdleCallback ? requestIdleCallback(f, { timeout: 700 }) : setTimeout(f, 30); }), simple = src => new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = non; i.src = src; }); let file = Promise.resolve();
 const net = src => !root.createImageBitmap ? simple(src) : location.protocol === 'file:' ? (file = file.catch(() => {}).then(() => simple(src)).then(i => repos().then(() => createImageBitmap(i)).catch(() => i))) : fetch(src).then(r => r.blob()).then(b => createImageBitmap(b)).catch(() => simple(src));
@@ -155,9 +154,9 @@ class Scene {
     sec.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const r = this.cv.getBoundingClientRect(); this.ang = Math.atan2(e.clientY - r.top - this.G.hz, e.clientX - r.left - this.G.x); }); sec.addEventListener('pointerleave', () => { this.ang = null; });
   }
   fit() {
-    const ph = A.petit(), sec = this.sec, p = this.prof, cote = A.couche(), y0 = ph ? cote ? 70 : Math.round(root.DEFILE.clientHeight < 500 ? 76 : K.tete() + 16) : 112; let place = 0; sec.classList.toggle('couche', cote);
+    const ph = A.petit(), sec = this.sec, p = this.prof, cote = A.couche(), sur = root.ECRAN ? root.ECRAN.heure : 0, y0 = ph ? cote ? sur + 70 : Math.round(K.svh() < 500 ? sur + 70 : K.tete() + 14) : 112; let place = 0; sec.classList.toggle('couche', cote);
     // on a phone the price and the button are always on the screen: the bottle takes what is left above them, and the text goes under the button when there is too little
-    if (ph) { const S = K.svh(), pr = sec.querySelector('.prendre'), dire = sec.querySelector('.dire'); sec.classList.remove('court', 'mini'); if (cote) place = S - (y0 - 12) - 12; else for (const [k, min] of [['court', S * .44], ['mini', S * .38], ['', 0]]) { place = (sec.classList.contains('mini') ? pr : dire).offsetTop - (y0 - 12) - 12; if (place >= min || !k) break; sec.classList.add(k); } }
+    if (ph) { const S = K.svh(), pr = sec.querySelector('.prendre'), dire = sec.querySelector('.dire'); sec.classList.remove('court', 'mini'); if (cote) place = sur + S - (y0 - 12) - 12; else for (const [k, min] of [['court', S * .44], ['mini', S * .38], ['', 0]]) { place = (sec.classList.contains('mini') ? pr : dire).offsetTop - (y0 - 12) - 12; if (place >= min || !k) break; sec.classList.add(k); } }
     const { width: W, height: H } = sec.getBoundingClientRect(), st = getComputedStyle(sec), ml = cote ? 24 : parseFloat(st.paddingLeft), mr = cote ? 0 : parseFloat(st.paddingRight), W1 = cote ? W * .50 : W; this.ph = ph;
     // the word is as wide as the page once the neck stands in it
     this.mot.style.fontSize = '100px'; const wg = this.g.offsetWidth / 100, wd = this.d.offsetWidth / 100, hb = ph ? clamp(place, 110, W * 1.32) : Math.min(H * .868, 900), bt = ph ? y0 - 12 : H * .975 - hb; let fs = 100, o = 0;

@@ -2,7 +2,8 @@
 @font-face { font-family: 'Etiquette'; src: url('../fonts/archivo-etiquette.woff2') format('woff2'); font-weight: 800; font-display: block; }
 @font-face { font-family: 'Texte'; src: url('../fonts/archivo-texte.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 :root {
-  --ecran: 100vh; --tete: 104px;                                             /* one screen; the header */
+  --plein: 100vh; --heure: env(safe-area-inset-top, 0px); --barre: env(safe-area-inset-bottom, 0px); --decal: 0px;   /* the window; what the clock and the bar of a phone cover; how far the page starts above the window (js/cadre.js) */
+  --ecran: var(--plein); --libre: calc(var(--ecran) - var(--heure) - var(--barre)); --tete: 104px; --entete: calc(var(--heure) + var(--tete));   /* one screen; what can be read and pressed; the header; where it ends */
   --encre: #2B2B2A; --creme: #FEF2FA; --rose: #F981CB; --rose-pale: #FCC0E5; --violet: #7B54C6;
   --jaune: #FFB017; --bleu: #4271E5; --ciel: #A0B8F2; --vert: #249255; --orange: #FD6A03; --peche: #FEB481;
   --L: 28px; --ml: clamp(20px, 4.1vw, 76px); --mr: clamp(20px, 3vw, 56px); --g: 28px;
@@ -10,7 +11,9 @@
   --o: .013em; --s: .0044em; --ombre: var(--o) 0 0 var(--encre), calc(var(--o) * -1) 0 0 var(--encre), 0 var(--o) 0 var(--encre), 0 calc(var(--o) * -1) 0 var(--encre), var(--o) calc(var(--o) * -1) 0 var(--encre), var(--o) var(--o) 0 var(--encre), calc(var(--o) * -1) calc(var(--o) * -1) 0 var(--encre), calc(var(--s) * -1) calc(var(--s) * 1) 0 var(--encre), calc(var(--s) * -2) calc(var(--s) * 2) 0 var(--encre), calc(var(--s) * -3) calc(var(--s) * 3) 0 var(--encre), calc(var(--s) * -4) calc(var(--s) * 4) 0 var(--encre), calc(var(--s) * -5) calc(var(--s) * 5) 0 var(--encre), calc(var(--s) * -6) calc(var(--s) * 6) 0 var(--encre), calc(var(--s) * -7) calc(var(--s) * 7) 0 var(--encre), calc(var(--s) * -8) calc(var(--s) * 8) 0 var(--encre), calc(var(--s) * -9) calc(var(--s) * 9) 0 var(--encre), calc(var(--s) * -10) calc(var(--s) * 10) 0 var(--encre), calc(var(--s) * -11) calc(var(--s) * 11) 0 var(--encre), calc(var(--s) * -12) calc(var(--s) * 12) 0 var(--encre), calc(var(--s) * -13) calc(var(--s) * 13) 0 var(--encre), calc(var(--s) * -14) calc(var(--s) * 14) 0 var(--encre), calc(var(--s) * -15) calc(var(--s) * 15) 0 var(--encre), calc(var(--s) * -16) calc(var(--s) * 16) 0 var(--encre);
   --pousse: cubic-bezier(.2, .9, .25, 1); --t1: 140ms; --t2: 360ms; --t3: 900ms;
 }
-@supports (height: 100dvh) { :root { --ecran: 100dvh; } }
+@supports (height: 100dvh) { :root { --plein: 100dvh; } }
+/* Safari on an iPhone: the page runs behind the clock and behind the glass bar, down to the edge of the glass. Nothing changes size when the bar does */
+:root.verre { --plein: 100svh; --ecran: calc(var(--plein) + var(--heure) + var(--barre)); --decal: var(--heure); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--rose) var(--encre); scrollbar-width: thin; }
 body { position: relative; font: 400 18px/var(--L) 'Texte', sans-serif; color: var(--texte); background: var(--fond); overflow-x: clip; -webkit-font-smoothing: antialiased; font-kerning: normal; }

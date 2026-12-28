@@ -1,9 +1,9 @@
 /* The window of one screen; the page scrolls inside it and lands on a screen. The browser does the moving */
-.cadre, .cadre body { height: 100%; overflow: hidden; }
-.defile { position: absolute; inset: 0; height: var(--ecran); overflow-x: hidden; overflow-y: scroll; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-color: var(--rose) var(--encre); scrollbar-width: thin; outline: 0; } .defile.libre { scroll-snap-type: y proximity; }
+.cadre { height: 100%; overflow: hidden; } .cadre body { height: calc(var(--ecran) - var(--decal)); overflow: hidden; } .verre body { overflow: clip visible; } .sonde { position: absolute; left: 0; top: 0; width: 0; height: var(--plein); padding: var(--heure) 0 var(--barre); visibility: hidden; pointer-events: none; }
+.defile { position: absolute; inset: calc(var(--decal) * -1) 0 auto 0; height: var(--ecran); overflow-x: hidden; overflow-y: scroll; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: y mandatory; scrollbar-color: var(--rose) var(--encre); scrollbar-width: thin; outline: 0; } .defile.libre { scroll-snap-type: y proximity; }
 .fil { position: relative; } .fil > main > *, .pied { scroll-snap-align: start; scroll-snap-stop: always; }
 
-.tete { position: fixed; inset: 0 0 auto 0; z-index: 20; height: 104px; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--mr) 0 var(--ml); color: var(--sur, var(--creme)); pointer-events: none; transition: color var(--t2); }
+.tete { position: absolute; inset: calc(var(--heure) - var(--decal)) 0 auto 0; z-index: 20; height: 104px; display: flex; align-items: center; justify-content: flex-end; padding: 0 var(--mr) 0 var(--ml); color: var(--sur, var(--creme)); pointer-events: none; transition: color var(--t2); }
 .tete > * { pointer-events: auto; }
 .tete .marque { position: absolute; left: 0; top: 0; height: 104px; width: 360px; pointer-events: none; }
 .tete .marque { transition: opacity var(--t2); } .tete .marque canvas { width: 100%; height: 100%; }
@@ -16,7 +16,8 @@
 /* the gesture of the logo: he walks in from the left, pushes the word, takes his place */
 .bouton::before { content: ''; position: absolute; left: 13px; top: 50%; width: 30px; height: 30px; margin-top: -15px; background: url('../img/soleil.svg') center/contain no-repeat; transform: translateX(-54px) rotate(-216deg); transition: transform 520ms var(--pousse); }
 .bouton > span { transition: transform 520ms var(--pousse); }
-.bouton:hover::before, .bouton:focus-visible::before { transform: none; } .bouton:hover > span, .bouton:focus-visible > span { transform: translateX(13px); }
+.bouton:focus-visible::before { transform: none; } .bouton:focus-visible > span { transform: translateX(13px); }
+@media (hover: hover) { .bouton:hover::before { transform: none; } .bouton:hover > span { transform: translateX(13px); } }
 .bouton:active { transform: scale(.97); }
 .bouton[disabled] { opacity: .45; pointer-events: none; }
 /* the grain of their prints, laid over flat colour */
@@ -53,7 +54,7 @@
 .clair { color: var(--creme); --bf: var(--creme); --bt: var(--encre); } 
 
 /* les mots qui passent, l'en-tête s'efface quand on descend */
-.tete { transition: transform 420ms var(--pousse), color var(--t2); } .tete.cachee { transform: translateY(-110%); }
+.tete { transition: transform 420ms var(--pousse), color var(--t2); } .tete.cachee { transform: translateY(calc(-110% - var(--heure))); }
 .panier, .ouvrir { font: 800 15px/1 'Etiquette', sans-serif; text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; }
 .panier b { display: grid; place-items: center; width: 40px; height: 40px; padding: 11px 0 0; background: url('../img/carton.svg') center/contain no-repeat; color: var(--encre); font: 800 14px/1 'Etiquette', sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .ouvrir { display: none; }
@@ -82,15 +83,15 @@
 .liens { display: grid; gap: 28px; justify-self: end; min-width: 290px; } .liens .sous { margin-bottom: 4px; }
 .pied > div { position: relative; z-index: 1; } .pied .dormeur { position: absolute; left: 0; width: 100%; height: 450px; bottom: 96px; z-index: 0; }
 .reflet { position: absolute; z-index: 0; bottom: 0; height: 96px; width: 600px; left: calc(58% - 300px); }
-.voile { position: fixed; inset: 0; z-index: 30; background: rgba(43, 32, 60, .55); }
-.caisse { position: fixed; z-index: 40; inset: 0 0 0 auto; width: min(480px, 100vw); background: var(--creme); color: var(--encre); display: grid; grid-template-rows: auto 1fr auto; transform: translateX(102%); visibility: hidden; transition: transform 520ms var(--pousse), visibility 0s 520ms; } .caisse.la { transform: none; visibility: visible; transition: transform 520ms var(--pousse); }
-.caisse header { display: flex; justify-content: space-between; align-items: center; padding: 26px 22px 14px 32px; } .fermer { width: 48px; height: 48px; display: grid; place-items: center; }
+.voile { position: absolute; inset: calc(var(--decal) * -1) 0 auto 0; height: var(--ecran); z-index: 30; background: rgba(43, 32, 60, .55); }
+.caisse { position: absolute; z-index: 40; inset: calc(var(--decal) * -1) 0 auto auto; height: var(--ecran); width: min(480px, 100vw); background: var(--creme); color: var(--encre); display: grid; grid-template-rows: auto 1fr auto; transform: translateX(102%); visibility: hidden; transition: transform 520ms var(--pousse), visibility 0s 520ms; } .caisse.la { transform: none; visibility: visible; transition: transform 520ms var(--pousse); }
+.caisse header { display: flex; justify-content: space-between; align-items: center; padding: calc(26px + var(--heure)) 22px 14px 32px; } .fermer { width: 48px; height: 48px; display: grid; place-items: center; }
 .lignes { overflow: auto; padding: 0 32px; overscroll-behavior: contain; } .lignes li { display: grid; grid-template-columns: 54px 1fr auto; gap: 18px; align-items: center; padding: 14px 0; border-bottom: 1.5px solid rgb(43 43 42 / .16); } .lignes .vu { height: 92px; width: 54px; display: grid; place-items: center; } .lignes img { max-height: 92px; width: auto; max-width: 54px; } .lignes i { display: block; width: 50px; height: 66px; background: var(--m) url('../img/mascotte.svg') center 42%/74% no-repeat; }
 .lignes b { display: block; font: 800 18px/1.1 'Etiquette', sans-serif; text-transform: uppercase; } .lignes .q { display: inline-flex; align-items: center; margin-top: 6px; border-radius: 30px; background: #F4DFEC; } .lignes .q button { width: 40px; height: 40px; font: 700 20px/1 'Texte', sans-serif; } .lignes .q span { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; } .lignes strong { font-variant-numeric: tabular-nums; } .lignes .vide { display: block; border: 0; padding: 30px 0; }
-.caisse .bas { padding: 12px 32px calc(26px + env(safe-area-inset-bottom)); display: grid; gap: 14px; } .route canvas { display: block; width: calc(100% + 36px); height: 168px; margin: -52px -18px 0; pointer-events: none; } .route p { transition: none; } .route.gagne p { font: 800 17px/22px 'Etiquette', sans-serif; text-transform: uppercase; } .total { display: flex; justify-content: space-between; align-items: baseline; font: 800 26px/1 'Etiquette', sans-serif; max-width: none; font-variant-numeric: tabular-nums; } .caisse .bouton { width: 100%; min-height: 56px; }
-.pluie { position: fixed; inset: 0; z-index: 27; width: 100%; height: 100%; pointer-events: none; } .loge { position: absolute; inset: 0; z-index: 26; overflow: hidden; overflow: hidden; overflow: clip; pointer-events: none; } .acteur { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; will-change: transform; }
+.caisse .bas { padding: 12px 32px calc(26px + var(--barre)); display: grid; gap: 14px; } .route canvas { display: block; width: calc(100% + 36px); height: 168px; margin: -52px -18px 0; pointer-events: none; } .route p { transition: none; } .route.gagne p { font: 800 17px/22px 'Etiquette', sans-serif; text-transform: uppercase; } .total { display: flex; justify-content: space-between; align-items: baseline; font: 800 26px/1 'Etiquette', sans-serif; max-width: none; font-variant-numeric: tabular-nums; } .caisse .bouton { width: 100%; min-height: 56px; }
+.pluie { position: absolute; left: 0; top: 0; z-index: 27; width: 100%; height: calc(var(--ecran) - var(--decal)); pointer-events: none; } .loge { position: absolute; inset: 0; z-index: 26; overflow: hidden; overflow: hidden; overflow: clip; pointer-events: none; } .acteur { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; will-change: transform; }
 @media (max-width: 1120px) { .tete nav { gap: 20px; } .tete nav > a:nth-child(3) { display: none; } }
 
 /* links, pages */
-.tete nav a[aria-current] { background-size: 100% 2px; } /* a page leaves: the new one waits behind, the old one is a board with an ink side, like the letters */ .neuf { position: fixed; inset: 0; z-index: 5; overflow: hidden; visibility: hidden; contain: strict; } .neuf.attente { transform: translate3d(-300vw, 0, 0); } .penombre { position: fixed; inset: 0; z-index: 6; background: #241733; pointer-events: none; will-change: opacity; } .tranche { position: fixed; top: -60px; bottom: -60px; width: clamp(9px, 1vw, 15px); margin: 0 -1px; z-index: 11; background: var(--encre); pointer-events: none; will-change: transform; } .tete.copie { z-index: 12; transition: none; } .copie ~ .copie { display: none; } main:focus { outline: 0; }
+.tete nav a[aria-current] { background-size: 100% 2px; } /* a page leaves: the new one waits behind, the old one is a board with an ink side, like the letters */ .neuf { position: absolute; inset: calc(var(--decal) * -1) 0 auto 0; height: var(--ecran); z-index: 5; overflow: hidden; visibility: hidden; contain: strict; } .neuf.attente { transform: translate3d(-300vw, 0, 0); } .penombre { position: absolute; inset: calc(var(--decal) * -1) 0 auto 0; height: var(--ecran); z-index: 6; background: #241733; pointer-events: none; will-change: opacity; } .tranche { position: absolute; top: calc(-60px - var(--decal)); height: calc(var(--ecran) + 120px); width: clamp(9px, 1vw, 15px); margin: 0 -1px; z-index: 11; background: var(--encre); pointer-events: none; will-change: transform; } .tete.copie { z-index: 12; transition: none; } .copie ~ .copie { display: none; } main:focus { outline: 0; }
 .lien { display: inline-block; font: 700 17px/24px 'Texte', sans-serif; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .28em; padding: 6px 0; margin: -2px 0 -6px; } .lien:hover { text-decoration-thickness: 4px; }

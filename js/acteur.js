@@ -2,7 +2,7 @@
    Rays are his arms: ray 4 points to the right, ray 8 to the left, ray 2 to the basket. */
 (function (root) {
 'use strict';
-const S = root.Soleil, A = root.Anime, K = root.Ciel, { clamp, mix, keys, ease, SLOT } = S, TAU = Math.PI * 2, ZERO = () => new Array(10).fill(0), ph = () => A.petit(), defile = () => root.DEFILE ? root.DEFILE.scrollTop : root.scrollY, haut = () => root.DEFILE ? root.DEFILE.clientHeight : root.innerHeight, pop = K.pop, BOB = S.gait(8).bob;
+const S = root.Soleil, A = root.Anime, K = root.Ciel, { clamp, mix, keys, ease, SLOT } = S, TAU = Math.PI * 2, ZERO = () => new Array(10).fill(0), ph = () => A.petit(), defile = () => root.DEFILE ? root.DEFILE.scrollTop + root.ECRAN.decal : root.scrollY, haut = () => root.ECRAN ? root.ECRAN.libre : root.innerHeight, pop = K.pop, BOB = S.gait(8).bob;
 const bosse = (t, a, d) => { const u = (t - a) / d; return u <= 0 || u >= 1 ? 0 : 4 * u * (1 - u); }, passe = (m, t0, f) => { if (m.act.lt < t0 && m.act.t >= t0) f(); };
 const KF = (...a) => keys(a.map(([t, v]) => [t, v, 0]));
 

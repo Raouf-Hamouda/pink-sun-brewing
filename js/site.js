@@ -1,7 +1,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), ph = () => window.Anime.petit();
   // the logo in the corner: his room starts at the edge of the window
-  const cv = $('#logo'), logo = new Anime.Logo(cv, { place: (l, r, d) => { const ml = parseFloat(getComputedStyle($('.tete')).paddingLeft), w = ph() ? Math.min(innerWidth >= 700 ? 150 : 124, innerWidth - 178) : 170, k = w / 4472; l.k = k * d; l.o.brewing = !ph(); l.o.pad = [ml / k, (r.height / 2) / k - 845, 0, 0]; } });
+  const cv = $('#logo'), logo = new Anime.Logo(cv, { place: (l, r, d) => { const ml = parseFloat(getComputedStyle($('.tete')).paddingLeft), w = ph() ? Math.min(innerWidth >= 700 ? 150 : 124, innerWidth - 150) : 170, k = w / 4472; l.k = k * d; l.o.brewing = !ph(); l.o.pad = [ml / k, (r.height / 2) / k - 845, 0, 0]; } });
   Anime.watch.push(logo); window.logo = logo; $('.marque a').addEventListener('pointerenter', () => logo.t >= Anime.FILM.dur && logo.tour(10));
   const acteur = window.acteur = new Acteur(logo);
   // the opening. The first time it is the whole film; when you come back he takes his place and does it again, quicker
@@ -21,7 +21,7 @@
   });
   // the header takes the ink or the cream of what is behind it
   let sous = [], ciels = []; const tete = $('.tete'), menu = $('#menu'), teinte = () => {
-    let c = 'creme', l = '', photo = false; sous.forEach(e => { const r = e.getBoundingClientRect(); if (r.top <= 52 && r.bottom > 52) { c = e.dataset.tete || e.dataset.sur; l = e.dataset.logo || ''; photo = 'photo' in e.dataset; if (!photo && ph()) { const p = e.querySelector(':scope > .photos, :scope > figure'), q = p && p.getBoundingClientRect(); photo = !!q && q.width > innerWidth * .6 && q.top <= 40 && q.bottom > 40; } } });
+    let c = 'creme', l = '', photo = false; const ici = ECRAN.heure - ECRAN.decal + (ph() ? 32 : 52); sous.forEach(e => { const r = e.getBoundingClientRect(); if (r.top <= ici && r.bottom > ici) { c = e.dataset.tete || e.dataset.sur; l = e.dataset.logo || ''; photo = 'photo' in e.dataset; if (!photo && ph()) { const p = e.querySelector(':scope > .photos, :scope > figure'), q = p && p.getBoundingClientRect(); photo = !!q && q.width > innerWidth * .6 && q.top <= ici && q.bottom > ici; } } });
     if (menu.classList.contains('la') && !Page.passe) { c = 'encre'; l = ''; photo = false; } const k = ph() && photo; l = k ? 'creme' : l || c; tete.classList.toggle('photo', photo); if (c + l + k !== tete.dataset.c) { tete.dataset.c = c + l + k; tete.style.setProperty('--sur', `var(--${c})`); logo.o.letters = l === 'encre' ? '#2B2B2A' : '#FEF2FA'; logo.o.trait = k ? 118 : 0; logo.draw(); }
   };
   Page.sur_defile(() => { if (!Page.passe) teinte(); });
@@ -49,7 +49,7 @@
     $('.total strong').textContent = eur(tot); const go = $('.caisse .bouton'); go.style.display = sac.length ? '' : 'none'; go.href = 'https://pinksunbrewing.com/cart/' + sac.map(l => l.v + ':' + l.q).join(','); const franco = tot >= 7000 || sac.some(l => /\b(24|36|48)\b/.test(l.d || l.t || l.n || '')); $('.route p').textContent = franco ? 'Livraison offerte.' : `Encore ${eur(7000 - tot)} et la livraison est offerte.`; $('.route').classList.toggle('gagne', franco);
     const but = franco ? 1 : Math.min(.94, tot / 7000); if (Anime.still()) { route.x = but; rouler(); } else Ciel.vis(route.f = route.f || Object.assign(dt => { const g = route.but, d = g - route.x; route.x += d * Math.min(1, dt * 3.4); if (Math.abs(d) < .001) route.x = g; if (caisse.classList.contains('la')) rouler(); return route.x !== g; }, { libre: true })); route.but = but; if (caisse.classList.contains('la')) rouler();
   }
-  function ouvrir(e, on) { e.classList.toggle('la', on); e.inert = !on; e.setAttribute('aria-hidden', !on); if (e === caisse) { voile.hidden = !on; if (on) { route.x = Math.min(route.x, .0); compter(); e.querySelector('.fermer').focus({ preventScroll: true }); } } else { menuDit(on); teinte(); if (on) { e.classList.add('vu'); acteur.menu(e); } else repos(); } DEFILE.inert = on; acteur.couvert = on; }
+  function ouvrir(e, on) { e.classList.toggle('la', on); e.inert = !on; e.setAttribute('aria-hidden', !on); if (e === caisse) { voile.hidden = !on; if (on) { route.x = Math.min(route.x, .0); compter(); e.querySelector('.fermer').focus({ preventScroll: true }); } } else { menuDit(on); teinte(); if (on) { e.classList.add('vu'); acteur.menu(e); } else repos(); } DEFILE.inert = on; acteur.couvert = on; Defile.teinte(); }
   const menuDit = on => { const b = $('.ouvrir'); b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Fermer le menu' : 'Menu'); };
   function mettre(l, from, caps = 1) {
     const old = sac.find(x => x.v === l.v); if (old) old.q++; else sac.push(Object.assign({ q: 1 }, l)); garder(); tete.classList.remove('cachee');
@@ -78,7 +78,7 @@
   $('.lettre').addEventListener('submit', e => { e.preventDefault(); const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value), s = $('.lettre .petit'); s.textContent = ok ? 'Adresse valide. L’envoi sera branché sur la boutique à la mise en ligne.' : 'Cette adresse ne semble pas complète.'; if (ok) dort.tour(10); else mail.focus(); });
   // the header stays. It only leaves while you read a screen that is longer than the window. He jumps to the beer that is coming, before it is there
   let y0 = 0, arret; const net = e => { if (Page.passe || acteur.couvert) return; e = e || Defile.la; const s = ciels.find(c => c === e && c.bati); acteur.go(s || null); };
-  const repos = () => { if (Page.passe) return; const s = sous.find(e => { const r = e.getBoundingClientRect(); return r.top < 70 && r.bottom > 90; }), t = s ? s.getBoundingClientRect().top : 0; if (t >= -34) tete.classList.remove('cachee'); net(); };
+  const repos = () => { if (Page.passe) return; const s = sous.find(e => { const r = e.getBoundingClientRect(); return r.top < 70 && r.bottom > 90; }), t = s ? s.getBoundingClientRect().top : 0; if (t >= -34 - ECRAN.decal) tete.classList.remove('cachee'); net(); };
   Defile.suivre(e => { tete.classList.remove('cachee'); net(e); });
   Page.sur_defile(() => { const y = Page.y; clearTimeout(arret); arret = setTimeout(repos, 150); if (Math.abs(y - y0) < 8) return; if (DEFILE.classList.contains('libre')) { if (y > y0 && y > 120 && !menu.classList.contains('la')) tete.classList.add('cachee'); else if (y < y0) tete.classList.remove('cachee'); } y0 = y; });
   // which sections the header and he have to know: those of the page that is there

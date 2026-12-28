@@ -20,10 +20,11 @@ class Imprimante {
   }
   /* prints `n` over `old`. `avance(share, x)`: x of the lower right corner inside the photo. true when it reached the end */
   async imprimer(old, n, avance) {
-    const no = ++this.no, [a, b] = await Promise.all([charger(F(old)), charger(F(n))]); if (no !== this.no) return false; if (!a || !b) return true; const z = K.toile(this.cv), W = z.W, H = z.H, k = Math.max(W / 4, H / 3), pw = 4 * k, ph = 3 * k, X = q => (W - pw) / 2 + q * pw, Y = q => (H - ph) / 2 + q * ph, c = this.c; this.d = z.d; this.cv.classList.add('vu');
+    const no = ++this.no, [a, b] = await Promise.all([charger(F(old)), charger(F(n))]); if (no !== this.no) return false; if (!a || !b) return true; const z = K.toile(this.cv), W = z.W, H = z.H, r = root.Photo.rect('affiche-' + n, this.h), X = q => r.x + q * r.w, Y = q => r.y + q * r.h, c = this.c; this.d = z.d; this.cv.classList.add('vu'); this.occupe = true;
     return new Promise(ok => { let t = 0; const pas = dt => { if (no !== this.no) { ok(false); return false; } t += Math.min(dt, .034); const e = Math.min(1, t / DUREE), i = Math.min(PASSES - 1, Math.floor(e * PASSES)), f = Math.min(1, (e * PASSES - i) / .82), d = e >= 1 ? 1 : (i + f * f * (3 - 2 * f)) / PASSES; c.setTransform(z.d, 0, 0, z.d, 0, 0); c.clearRect(0, 0, W, H); c.imageSmoothingQuality = 'high'; if (d < 1) { this.feuille(a, 1, X, Y); } this.feuille(b, d, X, Y); this.lumiere(X, Y, d); const j = Math.min(N - 1, Math.floor(d * N)), g = d * N - j; avance && avance(d, X(P[j][4] + (P[j + 1][4] - P[j][4]) * g)); if (e < 1) return true; ok(true); return false; }; K.vis(pas); });
   }
-  ranger() { this.no++; this.cv.classList.remove('vu'); }
+  ranger() { this.no++; this.occupe = false; this.cv.classList.remove('vu'); }
+  dormir() { if (!this.occupe) this.cv.width = this.cv.height = 0; }
 }
 Imprimante.DUREE = DUREE; root.Imprimante = Imprimante;
 })(window);

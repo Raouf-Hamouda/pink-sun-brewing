@@ -27,13 +27,13 @@ function murs(hote) {
 
 /* ---------------------------------------------------------------- a phone: the screen is the poster */
 /* where the print is on their photo: him, the letters, the edge (shares of the photo, measured) */
-const IMP = { x: .5, y: .5505, h: .2040, xr: .5900, wl: .1875, yl: .6430, yb: .6475, wb: .0725, b: [.3806, .3144, .6175, .6655], r: 1405 / 1290 };
+const IMP = { x: .5, y: .5505, h: .2040, xr: .5900, wl: .1875, yl: .6430, yb: .6475, wb: .0725, b: [.3806, .3144, .6175, .6655] };
 class Geant {
   constructor(sec) {
     this.sec = sec; this.m = M[2]; this.i = 0; this.u = 0; const e = this.e = document.createElement('div'); e.className = 'geant'; const nom = i => `${i ? 'T-shirt ' + T[i - 1] : 'Affiche A3'}`;
     e.innerHTML = `<div class="vue"><div class="tees"></div><canvas role="img" aria-label="Affiche mascotte"></canvas><fieldset class="tons"><legend class="cache">Couleur</legend>${M.map((m, i) => `<label><input type="radio" name="ton" value="${i}" aria-label="${m.nom}"${m === this.m ? ' checked' : ''}><i style="--c:${m.mur}"></i></label>`).join('')}</fieldset></div>
       <form class="vente"><p class="objet"><b></b><strong></strong></p><h2 class="phrase">Si tu cherches le cadeau parfait, ne cherche pas plus loin !!</h2><fieldset class="crans mesures"><legend class="cache">Affiche ou taille du T-shirt</legend><em aria-hidden="true">Affiche</em><em aria-hidden="true">T-shirt</em>${['A3', ...T].map((t, i) => `<label style="grid-column:${i ? i + 2 : 1}"><input type="radio" name="mesure" value="${i}" aria-label="${nom(i)}"${i ? '' : ' checked'}><span><b>${t}</b></span></label>`).join('')}</fieldset><button class="bouton"><span>Ajouter au panier</span></button></form>`; sec.append(e);
-    this.vue = $('.vue'); this.tees = $('.tees'); function $(s) { return e.querySelector(s); } this.mots = [$('.objet b'), $('.objet strong')]; this.cv = $('canvas'); this.bouton = $('.bouton');
+    this.vue = $('.vue'); this.tees = $('.tees'); root.Photo.tenir(this.vue); function $(s) { return e.querySelector(s); } this.mots = [$('.objet b'), $('.objet strong')]; this.cv = $('canvas'); this.bouton = $('.bouton');
     this.l = new A.Logo(this.cv, { letters: null, place: (l, r, d) => { this.W = r.width; this.H = r.height; this.g = this.lieu(this.u); placer(l, d, this.g); }, after: l => { const g = this.g; lettres(l.x, 1 / l.css, g.kl, g.xr, g.yl, g.yb, g.kb); if (this.u > 0) { const c = l.x, d = 1 / l.css; c.setTransform(d, 0, 0, d, 0, 0); c.globalCompositeOperation = 'destination-over'; c.fillStyle = this.m.c; c.fillRect(...g.b); c.globalCompositeOperation = 'source-over'; } } }); A.watch.push(this.l);
     loin(this.cv, z => { this.dort = z; if (z) this.cv.width = this.cv.height = 0; else { this.l.fit(); this.l.draw(); if (!this.vu) { this.vu = true; Page.lettres(() => this.photo()); } } });
     e.addEventListener('change', v => { const t = v.target; if (t.name === 'ton') this.teindre(M[+t.value], t.parentNode); else this.choisir(+t.value); }); $('form').addEventListener('submit', v => { v.preventDefault(); mettre(article(this.m, this.i), this.bouton); this.l.tour(10); }); this.cv.addEventListener('click', () => this.l.tour(10));
@@ -41,11 +41,11 @@ class Geant {
   }
   /* 0 = the poster is the screen, 1 = the poster is the print of the shirt */
   lieu(u) {
-    const W = this.W, H = this.H, t = parseFloat(getComputedStyle(this.vue).getPropertyValue('--haut')) || 72, h = Math.min(H - t - 10, (W - 2 * 58) / .707), a = pose((W - h * .707) / 2, t + (H - t - h) * .5, h); if (!u) { a.b = [0, 0, W, H]; return a; }
-    const e = Math.max(W, H / IMP.r), E = e * IMP.r, x0 = (W - e) / 2 + this.m.dx * e, y0 = 0, q = (p, w) => p * Math.pow(w / p, u), X = v => x0 + v * e, Y = v => y0 + v * E, B = IMP.b, [bx, by, bw, bh] = [X(B[0]), Y(B[1]), (B[2] - B[0]) * e, (B[3] - B[1]) * E];
+    const W = this.W, H = this.H, t = root.ECRAN.haut, h = Math.min(H - t - 10, (W - 2 * 58) / .707), a = pose((W - h * .707) / 2, t + (H - t - h) * .5, h); if (!u) { a.b = [0, 0, W, H]; return a; }
+    const F = root.Photo.rect(this.m.ph, this.vue), e = F.w, E = F.h, x0 = F.x + this.m.dx * e, y0 = F.y, q = (p, w) => p * Math.pow(w / p, u), X = v => x0 + v * e, Y = v => y0 + v * E, B = IMP.b, [bx, by, bw, bh] = [X(B[0]), Y(B[1]), (B[2] - B[0]) * e, (B[3] - B[1]) * E];
     return { x: mix(a.x, X(IMP.x), u), y: mix(a.y, Y(IMP.y), u), k: q(a.k, IMP.h * E / 1703), kl: q(a.kl, IMP.wl * e / 3622), xr: mix(a.xr, X(IMP.xr), u), yl: mix(a.yl, Y(IMP.yl), u), yb: mix(a.yb, Y(IMP.yb), u), kb: q(a.kb, IMP.wb * e / (BB[1] - BB[0])), b: [mix(0, bx, u), mix(0, by, u), mix(W, bw, u), mix(H, bh, u)] };
   }
-  photo() { const n = this.m.ph; let i = [...this.tees.children].find(i => i.dataset.n === n); if (!i) { i = new Image(); i.dataset.n = n; i.decoding = 'async'; i.alt = `T-shirt mascotte ${this.m.nom.toLowerCase()}, vu de dos`; i.src = root.PHOTO(n); this.tees.append(i); } return i; }
+  photo() { const n = this.m.ph; let i = [...this.tees.children].find(i => i.dataset.n === n); if (!i) { i = new Image(); i.dataset.n = i.dataset.produit = n; i.decoding = 'async'; i.alt = `T-shirt mascotte ${this.m.nom.toLowerCase()}, vu de dos`; i.src = root.PHOTO(n); this.tees.append(i); root.Photo.poser(i, this.vue); } return i; }
   /* only the photo of the colour you chose shows; the others wait under it */
   montrer() { const i = this.photo(), on = () => { if (i.dataset.n !== this.m.ph) return; [...this.tees.children].forEach(q => q.classList.toggle('la', q === i)); }; i.complete ? on() : (i.decode ? i.decode() : Promise.resolve()).then(on, on); return i; }
   ecrire() { this.mots[0].textContent = this.i ? 'T-shirt' : 'Affiche'; this.mots[1].textContent = eur(this.i ? TEE : AFF); this.cv.setAttribute('aria-label', `Affiche mascotte, fond ${this.m.nom.toLowerCase()}`); }

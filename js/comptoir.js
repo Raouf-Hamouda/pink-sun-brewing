@@ -26,13 +26,15 @@ class Comptoir {
     const fin = () => { const p = this.p; if (!p) return; const v = p.v; this.lache(); if (Math.abs(v) > 95) this.o.suivante(Math.sign(v)); this.vite(); }; cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', () => { this.lache(); this.vite(); });
   }
   lache() { const b = this.L[this.L.length - 1]; if (b) { b.main = false; b.w = 0; if (Math.abs(b.th) < .002) b.th = 0; } this.p = null; this.cv.classList.remove('prise'); }
-  fit() { const z = K.toile(this.cv); this.W = z.W; this.H = z.H; this.d = z.d; this.hb = Math.min(this.H * .775, this.W * .98); this.k = this.hb / HB; this.sol = this.H * .886; this.dessin(); }
+  /* on a phone the whole bottle stands between the header and the words */
+  fit() { if (this.dodo) return; const z = K.toile(this.cv), h = A.petit() ? root.ECRAN.haut : 0; this.W = z.W; this.H = z.H; this.d = z.d; this.sol = this.H * .886 + (h ? Math.min(14, this.H * .03) : 0); this.hb = Math.min(h ? this.sol - h - 12 : this.H * .775, this.W * .98); this.k = this.hb / HB; this.dessin(); }
+  dormir(o) { if (o === !!this.dodo) return; this.dodo = o; if (o) this.cv.width = this.cv.height = 0; else this.fit(); }
   vite() { if (this.vu || !this.pret) K.vis(this.loop); }
   /* somebody has just put it down */
   tac(w) { const b = this.L[0]; if (!b || A.still()) return this.dessin(); b.w = w; this.vite(); }
   /* the next beer arrives from the side `s` (1 = from the right, going left) */
-  async servir(id, s, front) {
-    if (id === this.id && !this.neuf) return; const im = await charger(`img/bouteille-${id}.webp`); this.id = id; if (!this.pret || A.still() || !this.vu) { this.L = [new Bouteille(id, im)]; this.neuf = null; front && front(null); this.dessin(); return; }
+  async servir(id, s, front, encore) {
+    if (id === this.id && !this.neuf && !encore) return; const im = await charger(`img/bouteille-${id}.webp`); this.id = id; if (!this.pret || A.still() || !this.vu) { this.L = [new Bouteille(id, im)]; this.neuf = null; front && front(null); this.dessin(); return; }
     if (this.neuf) { this.L = [this.neuf.b]; this.neuf.b.x = 0; this.neuf.b.v = 0; this.neuf = null; } const o = this.L[this.L.length - 1]; if (this.p) this.lache(); const b = new Bouteille(id, im), a = b.a, bord = this.W / 2 / this.k + 4.2, vin = Math.sqrt(2 * a * (2 * RAY + Math.max(0, s * o.x))), vh = vin / ((1 - CHOC) / 2), D = Math.max(0, bord - (s * o.x + 2 * RAY));
     b.x = s * bord; b.v = -s * Math.sqrt(vh * vh + 2 * a * D); const vo = vh * (1 + CHOC) / 2, loin = bord + s * o.x + 1; o.a = Math.min(a, vo * vo / (2 * loin) * .82); this.L = [o, b]; this.neuf = { b, o, s, front, fait: false }; this.vite();
   }
@@ -49,7 +51,7 @@ class Comptoir {
     this.dessin(); return this.vu && !A.still() && (!!this.neuf || !!this.p || this.g.length > 0 || this.L.some(b => !b.calme));
   }
   dessin() {
-    const { c, W, H, d, k, sol } = this; if (!this.pret || !W) return; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); const hs = 500 * this.hb / 1000, ws = 860 * this.hb / 1000;
+    const { c, W, H, d, k, sol } = this; if (!this.pret || !W || this.dodo) return; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); const hs = 500 * this.hb / 1000, ws = 860 * this.hb / 1000;
     this.L.forEach(b => { const x = W / 2 + b.x * k, u = Math.abs(b.th) / AL; c.globalAlpha = 1 - .25 * u; c.drawImage(this.om, x - ws / 2 + b.th * k * 6, sol - 360 * this.hb / 1000, ws, hs); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1), s = Math.sign(b.th); c.save(); c.globalAlpha = 1; c.translate(x + s * BASE * k * .5 * Math.min(1, u * 3), sol - .16 * k); c.scale(BASE * k * (1.16 - .35 * Math.min(1, u * 2)), .52 * k); g.addColorStop(0, 'rgba(24,18,26,.72)'); g.addColorStop(.72, 'rgba(24,18,26,.48)'); g.addColorStop(1, 'rgba(24,18,26,0)'); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore(); });
     this.g.forEach(q => { const x = W / 2 + q.x * k, y = sol - q.y * k, r = Math.max(.8, q.r * k); if (!q.pose) return; c.globalAlpha = .5 * (1 - q.pose / 1.5); c.fillStyle = '#8f90a3'; c.beginPath(); c.ellipse(x, y, r * 1.9, r * .62, 0, 0, 6.3); c.fill(); });
     this.L.forEach(b => { const s = b.th > 0 ? 1 : b.th < 0 ? -1 : 0, w = this.hb * b.im.width / b.im.height, x = W / 2 + b.x * k; c.save(); c.globalAlpha = 1; c.translate(x + s * BASE * k, sol); c.rotate(b.th); c.imageSmoothingQuality = 'high'; c.drawImage(b.im, -s * BASE * k - w / 2, -this.hb, w, this.hb); c.restore(); });
@@ -58,9 +60,9 @@ class Comptoir {
 }
 /* several beers side by side on the same floor: the mouse that passes makes them rock */
 class Rang extends Comptoir {
-  constructor(hote, ids, liens) { super(hote, ids[0], { rang: true, suivante() {} }); this.ids = ids; this.liens = liens; Promise.all(ids.map(i => charger(`img/bouteille-${i}.webp`))).then(L => { this.L = ids.map((id, i) => new Bouteille(id, L[i])); this.plein = true; this.fit(); this.L.forEach((b, i) => setTimeout(() => this.touche(i, i % 2 ? -1 : 1), 90 * i)); }); liens.forEach((a, i) => { let x = 0; a.addEventListener('pointerenter', e => { x = e.clientX; const r = a.getBoundingClientRect(); this.touche(i, e.clientX < r.left + r.width / 2 ? 1 : -1); }); a.addEventListener('focus', () => this.touche(i, 1)); }); }
+  constructor(hote, ids, liens) { super(hote, ids[0], { rang: true, suivante() {} }); this.ids = ids; this.liens = liens; Promise.all(ids.map(i => charger(`img/bouteille-${i}.webp`))).then(L => { this.L = ids.map((id, i) => new Bouteille(id, L[i])); this.plein = true; this.fit(); this.L.forEach((b, i) => setTimeout(() => this.touche(i, i % 2 ? -1 : 1), 90 * i)); }); liens.forEach((a, i) => { let x = 0; a.addEventListener('pointerenter', e => { x = e.clientX; const r = a.getBoundingClientRect(); this.touche(i, e.clientX < r.left + r.width / 2 ? 1 : -1); }); a.addEventListener('focusin', () => this.touche(i, 1)); }); }
   touche(i, s) { const b = this.L[i]; if (!b || A.still()) return; b.w = clamp(b.w + s * 1.25, -1.5, 1.5); this.vite(); }
-  fit() { const z = K.toile(this.cv); this.W = z.W; this.H = z.H; this.d = z.d; this.hb = Math.min(this.H * .80, this.liens ? this.liens[0].offsetWidth * 3.35 : 1e4); this.k = this.hb / HB; this.sol = this.H * .905; if (this.plein) this.L.forEach((b, i) => { const a = this.liens[i]; b.x = (a.offsetLeft + a.offsetWidth / 2 - this.W / 2) / this.k; }); this.dessin(); }
+  fit() { if (this.dodo) return; const z = K.toile(this.cv); this.W = z.W; this.H = z.H; this.d = z.d; const L = this.liens; if (!L) return; this.sol = Math.min(...L.map(e => e.offsetTop + e.querySelector('b').offsetTop)) - (A.petit() ? 14 : 26); this.hb = Math.min(this.sol * .955, L[0].offsetWidth * 3.35); this.k = this.hb / HB; if (this.plein) this.L.forEach((b, i) => { const a = this.liens[i]; b.x = (a.offsetLeft + a.offsetWidth / 2 - this.W / 2) / this.k; }); this.dessin(); }
 }
 root.Comptoir = Comptoir; root.Rang = Rang;
 })(window);
