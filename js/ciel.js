@@ -17,9 +17,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && vi
 
 /* where the header ends; what can be read between the clock and the bar of the browser */
 const tete = () => root.ECRAN ? root.ECRAN.haut : 72, svh = () => root.ECRAN ? root.ECRAN.libre : root.innerHeight;
-/* a picture ready to be drawn at once. On line it is fetched and unpacked beside the page, which never waits for it; opened from the disk, one by one, when nothing moves */
+/* a picture ready to be drawn at once. On line it is fetched and unpacked beside the page, which never waits for it; opened from the disk, one by one, when nothing moves. `vite` = the page that comes in is waiting for it */
 const repos = () => new Promise(ok => { const f = () => root.Page && root.Page.passe ? setTimeout(f, 120) : ok(); root.requestIdleCallback ? requestIdleCallback(f, { timeout: 700 }) : setTimeout(f, 30); }), simple = src => new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = non; i.src = src; }); let file = Promise.resolve();
-const net = src => !root.createImageBitmap ? simple(src) : location.protocol === 'file:' ? (file = file.catch(() => {}).then(() => simple(src)).then(i => repos().then(() => createImageBitmap(i)).catch(() => i))) : fetch(src).then(r => r.blob()).then(b => createImageBitmap(b)).catch(() => simple(src));
+const net = (src, vite) => !root.createImageBitmap ? simple(src) : location.protocol === 'file:' ? vite ? simple(src).then(i => createImageBitmap(i).catch(() => i)) : (file = file.catch(() => {}).then(() => simple(src)).then(i => repos().then(() => createImageBitmap(i)).catch(() => i))) : fetch(src).then(r => r.blob()).then(b => createImageBitmap(b)).catch(() => simple(src));
 /* the outline of his crown, ten rays, used as a wave */
 const P = 2 * D.n, RR = [], AA = []; for (let j = 0; j < 10; j++) { const q = j === 6 ? 7 : j, sh = j === 6 ? -TAU / 10 : 0; for (let m = 0; m < P; m += 2) { RR.push(D.crown.o[q][0][m]); AA.push(D.crown.o[q][1][m] + sh); } }
 function onde(c, x, y, s, rot, k, col) { c.beginPath(); for (let i = 0; i < RR.length; i++) { const r = (545 + (RR[i] - 545) * k) * s, a = AA[i] + rot; c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } c.closePath(); c.fillStyle = col; c.fill(); }
@@ -74,9 +74,16 @@ class Aube {
     c.fillStyle = `rgb(${Math.round(mix(94, 123, m))},${Math.round(mix(60, 84, m))},${Math.round(mix(168, 198, m))})`; c.fillRect(0, 0, W, H); c.save(); c.beginPath(); c.rect(0, 0, W, hz); c.clip(); c.beginPath(); c.arc(x, mix(hz + R * 1.08, hz - R * .06, u), R, 0, TAU); c.fillStyle = C.jaune; c.fill(); c.restore();
     c.fillStyle = '#5B39A6'; c.fillRect(0, hz, W, H - hz); const LB = [1.19, 1.09, .87, .65, .39], n = 5, dh = (H - hz) / (n + .25); c.beginPath(); for (let i = 0; i < n; i++) { const w = R * LB[i] * smooth(j * 1.25 - .12 - i * .11) * (1 + .022 * Math.sin(t * .9 + i * 1.8)); if (w > 1) { const y = hz + dh * (i + .62), lx = x + 7 * Math.sin(t * .55 + i * 2.1); c.moveTo(lx + w, y); c.ellipse(lx, y, w, dh * .355, 0, 0, TAU); } } c.fillStyle = C.jaune; c.fill();
     c.fillStyle = 'rgba(33,18,66,.55)'; this.b.forEach((e, i) => { const w = e.offsetWidth, o = this.ombre ? this.ombre[i] : 1; if (o <= 0) return; c.beginPath(); c.ellipse(e.offsetLeft + w / 2, e.offsetTop + e.offsetHeight - 3, w * .56 * o, w * .062 * o, 0, 0, TAU); c.fill(); });
+    if (this.absent) { if (bout) c.restore(); return; }
     const p = this.p || {}, lx = x + ((p.x || 0) + (p.bx || 0) - 30) * k; c.beginPath(); c.ellipse(lx, this.G + 1, 320 * k, 24 * k, 0, 0, TAU); c.fill(); if (bout) c.restore();
   }
   play() { this.lui.play(0); }
+  /* he comes from another page: the bottles and the words are there before him, only he is missing. Then he takes his place, and the bottles feel it */
+  attend(o) { this.absent = o; this.lui.cv.style.visibility = o ? 'hidden' : ''; if (this.lui.t < TOUR.dur) { this.lui.t = TOUR.dur; this.lui.hold = false; } this.plein = false; this.after(this.lui, null); this.draw(); }
+  prend(sens) {
+    const l = this.lui, t0 = performance.now(); l.gx.set(-.05); l.gy.set(.04); l.o.mod = p => { const u = (performance.now() - t0) / 1000, e = Math.exp(-5.5 * u); if (u > 1.4) { l.o.mod = null; return p; } p.brow = [e, e]; p.mouth = (p.mouth || 1) + .36 * e; p.sq = (p.sq || 0) + .085 * Math.exp(-6 * u) * Math.sin(17 * u); return p; }; this.attend(false); l.wake(); l.tour(10);
+    this.b.forEach((e, i) => { const c = i < 2 ? -1 : 1, d = Math.abs(this.X[i][0]) / this.W * 170, A = .115 * (c === sens ? 1 : .72); e.style.transformOrigin = `${c < 0 ? 12 : 88}% 99%`; const a = e.animate(Array.from({ length: 31 }, (_, j) => ({ rotate: (c * A * Math.exp(-4.4 * j / 30) * Math.abs(Math.sin(j / 30 * 13.2))).toFixed(4) + 'rad' })), { duration: 1000, delay: d, easing: 'linear' }); a.onfinish = a.oncancel = () => { e.style.transformOrigin = ''; }; });
+  }
   dormir(o) { if (o === !!this.dodo) return; this.dodo = o; if (o) { this.back.width = this.back.height = 0; this.lui.cv.width = this.lui.cv.height = 0; this.g = null; } else this.lui.fit(), this.lui.draw(); }
 }
 root.Ciel = { net, svh, tete, geler, degeler, C, Aube, vis, toile, onde, lens, pop, smooth };

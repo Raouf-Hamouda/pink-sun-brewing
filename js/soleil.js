@@ -174,11 +174,14 @@ function paint(ctx, pose, col) {
   }
 }
 
+/* the contour of the labels: the outside of the crown and of the legs, as one line; the colour and the width are those of the pen */
+function contour(ctx, pose) { for (const l of shape(Object.assign({}, pose, { face: false }))) if (l.c === 'ink') { ctx.beginPath(); for (const p of l.p) trace(ctx, p); ctx.stroke(); ctx.fill(); } }
+
 /* ---------------------------------------------------------------- letters of the logo */
 const LET = {}; for (const k in D.letters) LET[k] = D.letters[k].map(F); const BREW = D.brewing.map(F);
 function glyph(ctx, polys, dx, dy, sx, sy, ox, oy, sk, trait) {
   ctx.beginPath(); for (const a of polys) { for (let i = 0; i < a.length; i += 2) { const X = a[i] - ox, Y = a[i + 1] - oy, x = ox + dx + X * sx - Y * (sk || 0), y = oy + dy + Y * sy; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.closePath(); } trait ? ctx.stroke() : ctx.fill('evenodd');
 }
-root.Soleil = { shape, paint, gait, trace, glyph, letters: LET, brewing: BREW, STEP, SLOT, REST: REST_POSE, INK, size: D.size, x0: D.x0, c: [CX, CY], R0, RT, keys, ease, mix, clamp };
+root.Soleil = { shape, paint, contour, gait, trace, glyph, letters: LET, brewing: BREW, STEP, SLOT, REST: REST_POSE, INK, size: D.size, x0: D.x0, c: [CX, CY], R0, RT, keys, ease, mix, clamp };
 if (typeof module !== 'undefined') module.exports = root.Soleil;
 })(typeof window !== 'undefined' ? window : globalThis);

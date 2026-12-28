@@ -65,10 +65,12 @@ const BASE = 1531, BW = [];
 function drawLogo(ctx, f, col) {
   col = Object.assign({ letters: '#FEF2FA' }, col); const r = f || { p: {}, l: FILM.rest, b: null }; if (col.letters === null) { ctx.save(); ctx.translate(S.x0, 0); S.paint(ctx, r.p, col); ctx.restore(); return; } ctx.fillStyle = col.letters;
   const boxes = { P: 0, I: 537, N: 770, K: 1310, S: 2934, U: 3448, N2: 3993 }, W = { P: 480, I: 176, N: 480, K: 514, S: 453, U: 480, N2: 479 };
-  if (col.trait) { ctx.save(); ctx.strokeStyle = '#2B2B2A'; ctx.lineWidth = col.trait; ctx.lineJoin = 'round'; for (const k in boxes) { const [dx, sq, sk] = r.l[k]; S.glyph(ctx, S.letters[k], dx, 0, 1 + sq * .5, 1 - sq, boxes[k] + W[k] / 2, BASE, sk, true); } ctx.restore(); }
-  for (const k in boxes) { const [dx, sq, sk] = r.l[k]; S.glyph(ctx, S.letters[k], dx, 0, 1 + sq * .5, 1 - sq, boxes[k] + W[k] / 2, BASE, sk); }
   if (!BW.length) { let g = -1, x1 = -1; S.brewing.forEach(a => { let lo = 1e9, hi = -1e9; for (let i = 0; i < a.length; i += 2) { lo = Math.min(lo, a[i]); hi = Math.max(hi, a[i]); } if (lo > x1 - 1) { g++; BW[g] = { p: [], lo, hi }; } BW[g].p.push(a); BW[g].hi = Math.max(BW[g].hi, hi); x1 = Math.max(x1, hi); }); }
-  if (col.brewing !== false) BW.forEach((w, j) => { const q = r.b ? r.b[Math.round(j * 13 / (BW.length - 1))] : 1; if (q <= .001) return; const from = 2660 - w.lo; S.glyph(ctx, w.p, from * (1 - q), 0, .25 + .75 * Math.min(1, q * 1.6), .25 + .75 * Math.min(1, q * 1.6), (w.lo + w.hi) / 2, 1689, -(1 - q) * .5); });
+  const mots = trait => BW.forEach((w, j) => { const q = r.b ? r.b[Math.round(j * 13 / (BW.length - 1))] : 1; if (q <= .001) return; const from = 2660 - w.lo; S.glyph(ctx, w.p, from * (1 - q), 0, .25 + .75 * Math.min(1, q * 1.6), .25 + .75 * Math.min(1, q * 1.6), (w.lo + w.hi) / 2, 1689, -(1 - q) * .5, trait); });
+  // as on their labels: the letters are always cream, on one contour that holds the letters, him and the small words together. It has the colour of the beer
+  if (col.contour) { ctx.save(); ctx.strokeStyle = ctx.fillStyle = col.contour; ctx.lineWidth = col.large || 214; ctx.lineJoin = 'round'; for (const k in boxes) { const [dx, sq, sk] = r.l[k]; S.glyph(ctx, S.letters[k], dx, 0, 1 + sq * .5, 1 - sq, boxes[k] + W[k] / 2, BASE, sk, true); } if (col.brewing !== false) mots(true); if (col.skin !== null) { ctx.save(); ctx.translate(S.x0, 0); S.contour(ctx, r.p); ctx.restore(); } if (col.autour) col.autour(ctx); ctx.restore(); }
+  for (const k in boxes) { const [dx, sq, sk] = r.l[k]; S.glyph(ctx, S.letters[k], dx, 0, 1 + sq * .5, 1 - sq, boxes[k] + W[k] / 2, BASE, sk); }
+  if (col.brewing !== false) mots();
   if (col.skin !== null) { ctx.save(); ctx.translate(S.x0, 0); S.paint(ctx, r.p, col); ctx.restore(); }
 }
 /* `petit` = the pages made for the hand: a phone, or a tablet held upright. `couche` = a phone on its side. The same words stand in css/tel.css */

@@ -4,11 +4,11 @@
   const cv = $('#logo'), logo = new Anime.Logo(cv, { place: (l, r, d) => { const ml = parseFloat(getComputedStyle($('.tete')).paddingLeft), w = ph() ? Math.min(innerWidth >= 700 ? 150 : 124, innerWidth - 150) : 170, k = w / 4472; l.k = k * d; l.o.brewing = !ph(); l.o.pad = [ml / k, (r.height / 2) / k - 845, 0, 0]; } });
   Anime.watch.push(logo); window.logo = logo; $('.marque a').addEventListener('pointerenter', () => logo.t >= Anime.FILM.dur && logo.tour(10));
   const acteur = window.acteur = new Acteur(logo);
-  // the opening. The first time it is the whole film; when you come back he takes his place and does it again, quicker
-  let deja = false; Page.sur('.aube', sec => { const aube = window.aube = sec.aube = new Ciel.Aube(sec), retour = deja || !!Page.recueil; deja = true; Page.lettres(() => { aube.lui.fit(); if (Anime.still()) return; aube.lui.seek(0); loin(sec, o => aube.dormir(o)); if (retour) return; logo.seek(Anime.FILM.from); setTimeout(() => aube.play(), 250); setTimeout(() => { if (!acteur.parti) logo.play(); }, 4300); }); });
+  // the opening. The first time it is the whole film; when you come back everything already stands there, and he runs in to take his place
+  let deja = false; Page.sur('.aube', sec => { const aube = window.aube = sec.aube = new Ciel.Aube(sec), retour = deja || !!Page.recueil; deja = true; Page.lettres(() => { aube.lui.fit(); if (Anime.still()) return; if (!retour) aube.lui.seek(0); loin(sec, o => aube.dormir(o)); if (retour) return; logo.seek(Anime.FILM.from); setTimeout(() => aube.play(), 250); setTimeout(() => { if (!acteur.parti) logo.play(); }, 4300); }); });
 
-  // what is more than a screen away sleeps and gives its memory back
-  const loin = (e, f) => Page.proche(e, vu => { if (!e.closest('.attente')) f(!vu); });
+  // what is more than a screen away sleeps and gives its memory back; a page that is still behind the other one stays awake, it is about to be seen
+  const loin = (e, f) => Page.proche(e, vu => { if (!e.closest('.neuf')) f(!vu); });
   // the four beers
   const eur = Achat.eur;
   Page.sur('.ciel', s => {
@@ -19,10 +19,15 @@
       <p class="prix"><span class="cache" aria-live="polite"></span><strong class="chiffres" aria-hidden="true"></strong><span class="petit" aria-hidden="true"><span class="l1"></span><br><span class="l2"></span></span></p><button class="bouton"><span>Ajouter au panier</span></button></form>`;
     s.scene = new Ciel.Scene(s, b); Page.lettres(() => { s.scene.fit(); s.scene.pose(0); s.achat = new Achat(s, b, mettre); loin(s, o => { s.scene.dormir(o); s.achat.dormir(o); }); });
   });
-  // the header takes the ink or the cream of what is behind it
-  let sous = [], ciels = []; const tete = $('.tete'), menu = $('#menu'), teinte = () => {
-    let c = 'creme', l = '', photo = false; const ici = ECRAN.heure - ECRAN.decal + (ph() ? 32 : 52); sous.forEach(e => { const r = e.getBoundingClientRect(); if (r.top <= ici && r.bottom > ici) { c = e.dataset.tete || e.dataset.sur; l = e.dataset.logo || ''; photo = 'photo' in e.dataset; if (!photo && ph()) { const p = e.querySelector(':scope > .photos, :scope > figure'), q = p && p.getBoundingClientRect(); photo = !!q && q.width > innerWidth * .6 && q.top <= ici && q.bottom > ici; } } });
-    if (menu.classList.contains('la') && !Page.passe) { c = 'encre'; l = ''; photo = false; } const k = ph() && photo; l = k ? 'creme' : l || c; tete.classList.toggle('photo', photo); if (c + l + k !== tete.dataset.c) { tete.dataset.c = c + l + k; tete.style.setProperty('--sur', `var(--${c})`); logo.o.letters = l === 'encre' ? '#2B2B2A' : '#FEF2FA'; logo.o.trait = k ? 118 : 0; logo.draw(); }
+  // the logo of the labels: its letters never change, they are cream. Its contour wears the deep colour of the world behind it, and glides from one to the next: whatever passes under it, it can be read
+  const PROFOND = { '#FFB017': '#1150AA', '#A0B8F2': '#1150AA', '#4271E5': '#1150AA', '#FFC95E': '#FD6A03', '#FFD86E': '#FD6A03', '#F981CB': '#5E3CA8', '#FCC0E5': '#5E3CA8', '#7B54C6': '#5E3CA8', '#249255': '#0B7D40', '#9FD6B4': '#0B7D40', '#FFBE82': '#0B7D40' }, MONDE = { mirage: '#1150AA', solstice: '#5E3CA8', greenray: '#0B7D40', zodiac: '#FD6A03' };
+  const plat = e => { const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g) || []; return m.length === 3 ? '#' + m.map(v => (+v).toString(16).padStart(2, '0')).join('').toUpperCase() : ''; }, FORTS = ['#1150AA', '#5E3CA8', '#0B7D40', '#FD6A03'];
+  const profond = e => { const f = e.style.getPropertyValue('--f').trim().toUpperCase() || (e.plat === undefined ? e.plat = plat(e) : e.plat); return MONDE[e.dataset.biere || e.dataset.jeu || e.id] || PROFOND[f] || (FORTS.includes(f) ? f : '#5E3CA8'); }, trois = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); let ca = null, cb = '', cr = 0;
+  const contour = (h, net) => { if (h === cb && !net) return; cb = h; const a = ca, b = trois(h), t0 = performance.now(), met = c => { ca = c; logo.o.contour = `rgb(${c.map(Math.round)})`; if (!logo.on) logo.draw(); }; $('.tete').style.setProperty('--monde', h); cancelAnimationFrame(cr); if (net || !a || Anime.still()) return met(b); (function pas() { const u = Math.min(1, (performance.now() - t0) / 240), q = u * u * (3 - 2 * u); met(a.map((v, i) => v + (b[i] - v) * q)); if (u < 1) cr = requestAnimationFrame(pas); })(); };
+  // the links beside it take the ink or the cream of what is behind them
+  let sous = [], ciels = []; const tete = $('.tete'), menu = $('#menu'), teinte = net => {
+    let c = 'creme', la = null, photo = false; const ici = ECRAN.heure - ECRAN.decal + (ph() ? 32 : 52); sous.forEach(e => { const r = e.getBoundingClientRect(); if (r.top <= ici && r.bottom > ici) { la = e; c = e.dataset.tete || e.dataset.sur; photo = 'photo' in e.dataset; if (!photo && ph()) { const p = e.querySelector(':scope > .photos, :scope > figure'), q = p && p.getBoundingClientRect(); photo = !!q && q.width > innerWidth * .6 && q.top <= ici && q.bottom > ici; } } });
+    if (menu.classList.contains('la') && !Page.passe) { c = 'encre'; photo = false; } tete.classList.toggle('photo', photo); if (c !== tete.dataset.c) { tete.dataset.c = c; tete.style.setProperty('--sur', `var(--${c})`); } contour(la ? profond(la) : '#5E3CA8', net === true);
   };
   Page.sur_defile(() => { if (!Page.passe) teinte(); });
 

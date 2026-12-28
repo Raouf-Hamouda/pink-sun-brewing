@@ -37,21 +37,22 @@ function preparer(f, hash, y) {
 
 async function aller(f, o = {}) {
   const P = root.PAGES && root.PAGES[f]; if (!P) { location.href = f + '.html' + (o.hash || ''); return; }
-  if (Page.passe) { suite = f === vers && !o.hash ? null : [f, o]; return; } vers = f; const acteur = root.acteur, W = innerWidth, H = Page.H, sens = RANG.indexOf(f) >= RANG.indexOf(ici) ? 1 : -1, petit = A.petit(), hash = o.hash || ''; if (pret && (pret.f !== f || pret.hash !== hash || o.y || pret.W !== W || pret.H !== H)) jeter(); clearTimeout(oubli);
+  if (Page.passe) { suite = f === vers && !o.hash ? null : [f, o]; return; } vers = f; const presse = !A.still() && root.acteur.etat === 'logo' && $('#logo').animate([{ transform: 'none' }, { transform: 'translate3d(0,3px,0) scale(1.03,.90)' }], { duration: 150, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'both' }); const acteur = root.acteur, W = innerWidth, H = Page.H, sens = RANG.indexOf(f) >= RANG.indexOf(ici) ? 1 : -1, petit = A.petit(), hash = o.hash || ''; if (pret && (pret.f !== f || pret.hash !== hash || o.y || pret.W !== W || pret.H !== H)) jeter(); clearTimeout(oubli);
   if (!o.pop) { memoire(); history.scrollRestoration = 'manual'; history.pushState({ p: f, y: 0 }, '', adresse(f, o.hash)); } document.title = P.titre;
   const N = pret || preparer(f, hash, o.y || 0); pret = null; Page.passe = true; K.geler(); root.Panier.oublier(N.m); await N.fini; const { boite, m, y } = N, vieux = $('main'), pied = $('.pied'), tete = $('.tete'), menu = $('#menu'), parMenu = menu.classList.contains('la'); boite.classList.remove('attente');
   const A0 = !y && $('.aube', m), aube = A0 && A0.aube, h = aube ? 1689 * aube.k : Math.min(H * .74, petit ? 300 : 560, W * .80), dc = root.ECRAN.decal, sol = aube ? aube.G : root.ECRAN.heure + root.ECRAN.libre * (petit ? .965 : .94), ph = physique(W, H, h, W < H);
-  if (aube) aube.lui.cv.style.visibility = 'hidden';
+  if (aube) aube.attend(true);
   const prets = Promise.race([Promise.all([...N.vues, ...N.attentes]), attendre(2600)]);
   const finir = () => {
     vieux.remove(); vider(vieux); pied.removeAttribute('style'); pied.before(m); boite.remove(); if (parMenu) { menu.style.transition = 'none'; root.Panier.menuFerme(); menu.style.transform = menu.style.zIndex = ''; } document.documentElement.style.background = P.fond; document.body.dataset.page = NAV[f] || ''; ici = f; Page.va(y); m.focus({ preventScroll: true }); root.Panier.relever(m); root.Panier.teinte();
   };
-  const apres = () => { Page.passe = false; Page.tard = performance.now() + (A.still() ? 0 : aube ? 2700 : 1500); Page.reste(m).then(() => { menu.style.transition = ''; }); if (suite) { const s = suite; suite = null; aller(...s); } };
+  const apres = () => { Page.passe = false; Page.tard = performance.now() + (A.still() ? 0 : 1500); Page.reste(m).then(() => { menu.style.transition = ''; }); if (suite) { const s = suite; suite = null; aller(...s); } };
   if (A.still()) { finir(); entete(f); K.degeler(); acteur.rentrer(); return apres(); }
 
   // the old page becomes a board; the browser takes that in once, before anything moves
   const planche = parMenu ? [menu] : [vieux, pied], axe = sens > 0 ? 0 : W; planche.forEach(e => { const r = e.getBoundingClientRect(); Object.assign(e.style, { transition: 'none', willChange: 'transform', transformOrigin: `${axe - r.left}px ${H - dc - r.top}px` }); if (e !== menu) Object.assign(e.style, { position: 'relative', zIndex: 10 }); }); [...vieux.children, pied].forEach(e => { const r = e.getBoundingClientRect(); if (parMenu || r.bottom < -60 || r.top > H + 60) e.style.visibility = 'hidden'; }); boite.style.visibility = 'visible';
   const stop = e => e.preventDefault(); addEventListener('wheel', stop, { passive: false }); addEventListener('touchmove', stop, { passive: false }); await image();
+  if (presse) { presse.cancel(); $('#logo').animate([{ transform: 'translate3d(0,3px,0) scale(1.03,.90)' }, { transform: 'translate3d(0,-2px,0) scale(.98,1.06)', offset: .45 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }); }
   await acteur.partir({ sens, W, H: H - dc, sol: sol - dc, h, ph }); let la = false; prets.then(() => { la = true; }); await attendre(0); const efforts = la ? [] : planche.map(e => e.animate([{ transform: 'none' }, { transform: `translate3d(${sens * 5}px,0,0)`, offset: .4 }, { transform: 'none' }], { duration: 340, iterations: Infinity, easing: 'ease-in-out' })); await prets; efforts.forEach(e => e.cancel());
 
   // each page wears its own header: a copy leaves with the old one
@@ -63,7 +64,7 @@ async function aller(f, o = {}) {
   // everything is handed to the graphics chip first, standing still; only when it has it does the push begin, all at the same instant
   L.forEach(a => a.pause()); await Promise.race([Promise.all(L.map(a => a.ready)), attendre(400)]); await image(); const t0 = document.timeline.currentTime; L.forEach(a => { a.startTime = t0; }); acteur.lance(t0);
   await Promise.race([L[0].finished, attendre(ph.Te * 1000 + 900)]); finir(); L.forEach(a => { if (a !== acteur.ps?.anim) a.cancel(); }); [voile, tranche, copie].forEach(e => e && e.remove()); planche.forEach(e => { if (e === menu) ['willChange', 'transformOrigin'].forEach(q => { e.style[q] = ''; }); }); tete.style.zIndex = ''; requestAnimationFrame(() => { tete.style.transition = ''; }); removeEventListener('wheel', stop); removeEventListener('touchmove', stop); K.degeler();
-  acteur.arrive(() => { if (aube && ici === 'index') { aube.lui.cv.style.visibility = ''; acteur.cacher(); aube.lui.o.speed = 1.6; aube.lui.play(.40); setTimeout(() => { aube.lui.o.speed = 1; acteur.rentrer(); }, 2500); } else root.Panier.repos(); }); apres();
+  acteur.arrive(() => { if (aube && ici === 'index') { acteur.cacher(); aube.prend(-sens); setTimeout(() => acteur.rentrer(), 1000); } else root.Panier.repos(); }); apres();
 }
 
 const vise = e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target || a.hasAttribute('download') || a.origin !== location.origin && !LOCAL) return; const u = a.getAttribute('href'); if (/^(https?:|mailto:|tel:|#)/.test(u)) return; const f = nom(u); return f === ici || !root.PAGES || !root.PAGES[f] ? undefined : [f, u.includes('#') ? u.slice(u.indexOf('#')) : '']; };

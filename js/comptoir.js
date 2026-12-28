@@ -4,7 +4,7 @@
 (function (root) {
 'use strict';
 const S = root.Soleil, K = root.Ciel, A = root.Anime, { clamp, mix } = S, G = 981, HB = 23.6, BASE = 2.6, RAY = 3.05, HAUT = 9.3, RR = Math.hypot(BASE, HAUT), AL = Math.atan2(BASE, HAUT), IC = 32.4, I0 = IC + RR * RR, P2 = G * RR / I0, REB = 1 - (RR * RR / I0) * (1 - Math.cos(2 * AL)), MU = .15, CHOC = .36, PAS = 1 / 480;
-const img = {}, charger = n => img[n] || (img[n] = K.net(n)), OMBRE = 'img/boutique/ombre.webp';
+const img = {}, charger = (n, vite) => img[n] || (img[n] = K.net(n, vite)), OMBRE = 'img/boutique/ombre.webp';
 class Bouteille {
   constructor(id, im) { this.id = id; this.im = im; this.x = 0; this.v = 0; this.th = 0; this.w = 0; this.a = MU * G; }
   /* one small step: it slides, it leans on one edge, falls back, leans on the other; every knock takes a little of its speed */
@@ -19,7 +19,8 @@ class Comptoir {
   constructor(hote, id, o) {
     this.h = hote; this.o = o; this.cv = document.createElement('canvas'); this.cv.className = 'comptoir'; this.cv.setAttribute('role', 'img'); hote.prepend(this.cv); this.c = this.cv.getContext('2d'); this.L = []; this.g = []; this.id = id; this.attente = null; this.vu = false;
     this.loop = dt => this.tour(dt); new ResizeObserver(() => { if (hote.isConnected) this.fit(); }).observe(hote); new IntersectionObserver(e => { this.vu = e[0].isIntersecting; if (this.vu) this.vite(); }).observe(hote);
-    Promise.all([charger(OMBRE), charger(`img/bouteille-${id}.webp`)]).then(([om, b]) => { this.om = om; if (o.rang) { this.pret = true; return this.fit(); } this.L = [new Bouteille(id, b)]; this.pret = true; this.fit(); this.tac(.55); (o.tous || []).forEach(n => charger(`img/bouteille-${n}.webp`)); });
+    // a page that comes in waits for its bottle: it stands there before the old page has left
+    const vite = !!root.Page.recueil; root.Page.attend(Promise.all([charger(OMBRE, vite), charger(`img/bouteille-${id}.webp`, vite)]).then(([om, b]) => { this.om = om; if (o.rang) { this.pret = true; return this.fit(); } this.L = [new Bouteille(id, b)]; this.pret = true; this.fit(); this.tac(.55); (o.tous || []).forEach(n => charger(`img/bouteille-${n}.webp`)); }));
     if (o.rang) return; const cv = this.cv, pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - this.W / 2) / this.k, (this.sol - (e.clientY - r.top)) / this.k]; };
     cv.addEventListener('pointerdown', e => { const b = this.L[this.L.length - 1]; if (!b || this.neuf || e.button) return; const [x, y] = pos(e); if (Math.abs(x - b.x) > 4.6 || y < -1.5 || y > HB + 1) return; this.p = { x, y: Math.max(1, y), x0: b.x, th0: b.th, t: performance.now(), px: x, v: 0 }; b.main = true; b.w = 0; b.v = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) { /* gone */ } cv.classList.add('prise'); this.vite(); });
     cv.addEventListener('pointermove', e => { const [x, y] = pos(e), b = this.L[this.L.length - 1], p = this.p; if (!p) { cv.style.cursor = b && Math.abs(x - b.x) < 4 && y > 0 && y < HB ? 'grab' : ''; return; } const n = performance.now(), d = x - p.x; p.v = mix(p.v, (x - p.px) / Math.max(.004, (n - p.t) / 1000), .45); p.px = x; p.t = n; if (p.y > HAUT * .86) p.but = clamp(p.th0 + d / p.y, -.30, .30); else p.gx = clamp(p.x0 + d, -9, 9); if (Math.abs(p.but || 0) >= .262 || Math.abs(p.gx || 0) >= 8.9) { const s = Math.sign(p.but || p.gx); this.lache(); this.o.suivante(s); } this.vite(); });
